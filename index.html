@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
+  <meta name="theme-color" content="#f6f7fc">
+  <title>Ground Any Moment | Temporal Video Grounding</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#overview">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="GAM homepage">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Ground Any Moment</span>
+      </a>
+      <nav class="site-nav" aria-label="Page sections">
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#case-studies">Case studies</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="overview" aria-labelledby="page-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <h1 id="page-title">Now You See It,<br><span>Now You Ground It.</span></h1>
+          <p class="subtitle">Temporal Grounding with Vision–Language Models</p>
+
+          <div class="paper-team">
+            <ul class="authors" aria-label="Authors">
+              <li>Zhengyu Hu</li>
+              <li>Jieyu Zhang<sup>†*</sup></li>
+              <li>Ziqi Gao</li>
+              <li>Ranjay Krishna<sup>*</sup></li>
+              <li>Radha Poovendran<sup>*</sup></li>
+            </ul>
+            <p class="affiliation">University of Washington</p>
+            <p class="team-note">† Project Leader &nbsp; * Corresponding Authors</p>
+          </div>
+
+          <div class="resources" aria-label="Project resources">
+            <!-- Add href and remove aria-disabled when each resource is ready. -->
+            <a aria-disabled="true" data-resource="arxiv">arXiv</a>
+            <a aria-disabled="true" data-resource="github">GitHub</a>
+            <a aria-disabled="true" data-resource="huggingface">Hugging Face</a>
+          </div>
+        </div>
+
+        <section class="demo" aria-labelledby="demo-title">
+          <div class="demo-top">
+            <h2 id="demo-title">Grounding preview</h2>
+            <div class="segmented demo-switch" role="group" aria-label="Grounding example">
+              <button type="button" data-example="omtg" aria-pressed="true">Repeated event</button>
+              <button type="button" data-example="coin" aria-pressed="false">Single event</button>
+            </div>
+          </div>
+
+          <div class="demo-media" data-clip="omtg">
+            <img id="active-frame" src="assets/omtg-2.webp" alt="Studio conversation at 20.0 seconds" width="334" height="256" fetchpriority="high">
+            <span class="frame-tag" id="dataset">OMTG-Bench</span>
+            <span class="frame-time" id="frame-time">20.0 s</span>
+          </div>
+
+          <div class="filmstrip" id="filmstrip" role="group" aria-label="Sampled video frames"></div>
+          <p class="query"><span>Query</span> <q id="demo-query">Again in the studio, the man and the woman are talking.</q></p>
+
+          <div class="timeline" id="timeline" role="img" aria-label="Annotated and predicted video intervals">
+            <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span id="clip-length">165.8 s</span></div>
+            <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
+            <div class="timeline-tracks" aria-hidden="true">
+              <div class="track" id="truth-track"></div>
+              <div class="track predicted" id="prediction-track"></div>
+              <span class="playhead"></span>
+            </div>
+          </div>
+
+          <p class="demo-score" id="demo-score" aria-live="polite">94.3% IoU on this query</p>
+        </section>
+      </div>
+
+      <dl class="shell metrics" aria-label="Key results">
+        <div><dt>44.4</dt><dd>Average mIoU across nine benchmarks</dd></div>
+        <div><dt>33×</dt><dd>Fewer parameters than Qwen3.6-27B</dd></div>
+        <div><dt>11.5×</dt><dd>Fewer inference FLOPs than Qwen3.6-27B</dd></div>
+      </dl>
+    </section>
+
+    <section class="section shell abstract" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="body-copy">
+        <p>Temporal video grounding identifies when events described in natural language begin and end, including when the same event occurs more than once. Ground Any Moment (GAM) adapts pretrained vision–language models to predict these intervals directly.</p>
+        <p>Learnable moment slots interact with video and language tokens inside the backbone. The slots predict event boundaries and frame membership in parallel, while IoU-aware training aligns prediction confidence with localization quality. GAM-High retains spatial detail during joint encoding and reaches 47.9 average mIoU at 0.8B parameters, comparable to the 4B model.</p>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="method" aria-labelledby="method-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="method-title">How GAM works</h2>
+          <p>Video, text, and learnable moment slots share one pretrained backbone.</p>
+        </div>
+        <div class="method-grid">
+          <figure class="figure method-figure">
+            <a href="assets/framework.webp" target="_blank" rel="noopener" aria-label="Open the method diagram at full size">
+              <img src="assets/framework.webp" width="1600" height="817" loading="lazy" decoding="async" alt="GAM encodes video and text with learnable moment slots, then uses start, end, and membership heads to predict intervals and confidence.">
+            </a>
+          </figure>
+          <dl class="method-notes">
+            <div><dt>Moment slots</dt><dd>Each slot proposes an interval with start, end, and frame-membership predictions. The model can predict several occurrences in parallel.</dd></div>
+            <div><dt>IoU-aware supervision</dt><dd>Training ties confidence to overlap with the annotated interval. Multi-scale anchors assign slots to events of different durations.</dd></div>
+            <div><dt>Spatial detail</dt><dd>GAM-High pools spatial features after the backbone, so fine-grained evidence can interact with the text query and moment slots before compression.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="results" aria-labelledby="results-title">
+      <div class="section-heading results-heading">
+        <div>
+          <h2 id="results-title">Results</h2>
+          <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
+        </div>
+        <div class="segmented chart-switch" role="group" aria-label="Efficiency comparison">
+          <button type="button" data-chart="model-size" aria-pressed="true">Model size</button>
+          <button type="button" data-chart="flops" aria-pressed="false">Inference FLOPs</button>
+        </div>
+      </div>
+
+      <figure class="figure comparison">
+        <a id="chart-link" href="assets/model-size-performance.webp" target="_blank" rel="noopener" aria-label="Open the model-size chart at full size">
+          <img id="result-chart" src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.">
+        </a>
+        <figcaption id="chart-caption" aria-live="polite">GAM and GAM-High achieve higher mean grounding scores than similarly sized VLM baselines.</figcaption>
+      </figure>
+
+      <div class="table-card">
+        <table>
+          <caption>Average scores across ten evaluation settings</caption>
+          <thead>
+            <tr><th scope="col">Model</th><th scope="col">mIoU</th><th scope="col">R1@0.5</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Qwen3.6-27B</th><td>43.5</td><td>43.5</td></tr>
+            <tr><th scope="row">GAM 0.8B</th><td>44.4</td><td>43.5</td></tr>
+            <tr><th scope="row">GAM 2B</th><td>45.9</td><td>45.5</td></tr>
+            <tr><th scope="row">GAM 4B</th><td>47.8</td><td><strong>48.2</strong></td></tr>
+            <tr class="highlight"><th scope="row">GAM-High 0.8B</th><td><strong>47.9</strong></td><td>48.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section section-tinted" id="case-studies" aria-labelledby="cases-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="cases-title">Case studies</h2>
+          <p>Predicted intervals on COIN, ProcObject, and OMTG-Bench.</p>
+        </div>
+        <div class="case-grid">
+          <figure class="figure case-figure">
+            <a href="assets/case-coin.webp" target="_blank" rel="noopener" aria-label="Open the COIN example at full size">
+              <img src="assets/case-coin.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the COIN faucet installation example, GAM predicts the annotated interval with 98.0 percent IoU. The three baseline intervals start too late.">
+            </a>
+            <figcaption>GAM locates the faucet installation at <strong>98.0% IoU</strong>.</figcaption>
+          </figure>
+          <figure class="figure case-figure">
+            <a href="assets/case-procobject.webp" target="_blank" rel="noopener" aria-label="Open the ProcObject example at full size">
+              <img src="assets/case-procobject.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the ProcObject example, GAM localizes when a red Joy-Con controller is ready before assembly with 88.6 percent IoU.">
+            </a>
+            <figcaption>GAM finds when the Joy-Con is ready at <strong>88.6% IoU</strong>.</figcaption>
+          </figure>
+          <figure class="figure case-figure">
+            <a href="assets/case-omtg.webp" target="_blank" rel="noopener" aria-label="Open the OMTG-Bench example at full size">
+              <img src="assets/case-omtg.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the OMTG-Bench example, GAM recovers both studio conversation intervals with 94.3 percent IoU, while the three baselines miss an occurrence.">
+            </a>
+            <figcaption>GAM recovers both studio conversations at <strong>94.3% IoU</strong>.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>Ground Any Moment</span>
+    <span>University of Washington</span>
+  </footer>
+</body>
+</html>
