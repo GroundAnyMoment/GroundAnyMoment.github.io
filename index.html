@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#f6f7fc">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="main.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3b75b4d8b0">
+  <script src="main.js?v=57803cd1e9" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -62,8 +62,11 @@
             </div>
           </div>
 
-          <div class="demo-media" data-clip="omtg">
-            <img id="active-frame" src="assets/omtg-2.webp" alt="Studio conversation at 20.0 seconds" width="334" height="256" fetchpriority="high">
+          <div class="demo-media">
+            <video id="demo-video" poster="assets/omtg-20s.webp" aria-label="OMTG-Bench studio conversation" controls muted playsinline preload="metadata">
+              <source src="assets/omtg-demo.webm" type='video/webm; codecs="vp9"'>
+              <source src="assets/omtg-demo.mp4" type="video/mp4">
+            </video>
             <span class="frame-tag" id="dataset">OMTG-Bench</span>
             <span class="frame-time" id="frame-time">20.0 s</span>
           </div>
@@ -81,7 +84,10 @@
             </div>
           </div>
 
-          <p class="demo-score" id="demo-score" aria-live="polite">94.3% IoU on this query</p>
+          <div class="demo-footer">
+            <p class="demo-score" id="demo-score" aria-live="polite">94.3% IoU on this query</p>
+            <a id="demo-source" href="https://huggingface.co/datasets/insomnia7/omtg_bench" target="_blank" rel="noopener">Video source</a>
+          </div>
         </section>
       </div>
 
