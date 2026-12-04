@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#f6f7fc">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=31a7f58264">
-  <script src="main.js?v=e3bdff3d07" defer></script>
+  <link rel="stylesheet" href="styles.css?v=6991fef522">
+  <script src="main.js?v=b2cdfc4828" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -28,102 +28,42 @@
 
   <main>
     <section class="hero" id="overview" aria-labelledby="page-title">
-      <div class="shell hero-grid">
-        <div class="hero-copy">
-          <h1 id="page-title">Now You See It,<br><span>Now You Ground It.</span></h1>
-          <p class="subtitle">Temporal Grounding with Vision–Language Models</p>
+      <div class="shell hero-copy">
+        <h1 id="page-title"><span>Now You See It, Now You Ground It:</span> Temporal Grounding with Vision–Language Models</h1>
 
-          <div class="paper-team">
-            <ul class="authors" aria-label="Authors">
-              <li>Zhengyu Hu</li>
-              <li>Jieyu Zhang<sup>†*</sup></li>
-              <li>Ziqi Gao</li>
-              <li>Ranjay Krishna<sup>*</sup></li>
-              <li>Radha Poovendran<sup>*</sup></li>
-            </ul>
-            <p class="affiliation">University of Washington</p>
-            <p class="team-note">† Project Leader &nbsp; * Corresponding Authors</p>
-          </div>
-
-          <div class="resources" aria-label="Project resources">
-            <!-- Add href and remove aria-disabled when each resource is ready. -->
-            <a aria-disabled="true" data-resource="arxiv">arXiv</a>
-            <a aria-disabled="true" data-resource="github">GitHub</a>
-            <a aria-disabled="true" data-resource="huggingface">Hugging Face</a>
-          </div>
+        <div class="paper-team">
+          <ul class="authors" aria-label="Authors">
+            <li>Zhengyu Hu</li>
+            <li>Jieyu Zhang<sup>†*</sup></li>
+            <li>Ziqi Gao</li>
+            <li>Ranjay Krishna<sup>*</sup></li>
+            <li>Radha Poovendran<sup>*</sup></li>
+          </ul>
+          <p class="affiliation">University of Washington</p>
+          <p class="team-note">† Project Leader &nbsp; * Corresponding Authors</p>
         </div>
 
-        <section class="demo" aria-labelledby="demo-title">
-          <div class="demo-top">
-            <h2 id="demo-title">Grounding demo</h2>
-            <p>Precomputed GAM predictions</p>
-          </div>
-          <div class="demo-grid">
-            <article class="demo-case" data-demo="omtg" aria-labelledby="omtg-title">
-              <div class="demo-heading">
-                <h3 id="omtg-title">OMTG-Bench</h3>
-                <span>Repeated event</span>
-              </div>
-              <p class="demo-query"><q>Again in the studio, the man and the woman are talking.</q></p>
-              <div class="demo-media">
-                <video poster="assets/omtg-20s.webp" aria-label="OMTG-Bench video" muted playsinline preload="none">
-                  <source src="assets/omtg-demo.webm" type='video/webm; codecs="vp9"'>
-                  <source src="assets/omtg-demo.mp4" type="video/mp4">
-                </video>
-              </div>
-              <div class="demo-actions">
-                <button class="run-query" type="button">Run query</button>
-                <p class="demo-score" role="status"></p>
-              </div>
-              <div class="timeline" role="img" aria-label="Ground-truth timeline">
-                <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span>165.8 s</span></div>
-                <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
-                <div class="timeline-tracks" aria-hidden="true">
-                  <div class="track truth"></div>
-                  <div class="track predicted"></div>
-                  <span class="playhead"></span>
-                </div>
-              </div>
-              <div class="demo-matches" role="group" aria-label="Predicted matches"></div>
-              <a class="demo-source" href="https://huggingface.co/datasets/insomnia7/omtg_bench" target="_blank" rel="noopener">Video source</a>
-            </article>
-            <article class="demo-case" data-demo="coin" aria-labelledby="coin-title">
-              <div class="demo-heading">
-                <h3 id="coin-title">COIN</h3>
-                <span>Single event</span>
-              </div>
-              <p class="demo-query"><q>Install the new faucet.</q></p>
-              <div class="demo-media">
-                <video poster="assets/coin-80s.webp" aria-label="COIN video" muted playsinline preload="none">
-                  <source src="assets/coin-demo.webm" type='video/webm; codecs="vp9"'>
-                  <source src="assets/coin-demo.mp4" type="video/mp4">
-                </video>
-              </div>
-              <div class="demo-actions">
-                <button class="run-query" type="button">Run query</button>
-                <p class="demo-score" role="status"></p>
-              </div>
-              <div class="timeline" role="img" aria-label="Ground-truth timeline">
-                <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span>175.1 s</span></div>
-                <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
-                <div class="timeline-tracks" aria-hidden="true">
-                  <div class="track truth"></div>
-                  <div class="track predicted"></div>
-                  <span class="playhead"></span>
-                </div>
-              </div>
-              <div class="demo-matches" role="group" aria-label="Predicted matches"></div>
-              <a class="demo-source" href="https://www.youtube.com/watch?v=UZg6k8DdL0c" target="_blank" rel="noopener">Video source</a>
-            </article>
-          </div>
-        </section>
+        <div class="resources" aria-label="Project resources">
+          <!-- Add href and remove aria-disabled when each resource is ready. -->
+          <a aria-disabled="true" data-resource="arxiv">arXiv</a>
+          <a aria-disabled="true" data-resource="github">GitHub</a>
+          <a aria-disabled="true" data-resource="huggingface">Hugging Face</a>
+        </div>
       </div>
 
       <dl class="shell metrics" aria-label="Key results">
         <div><dt>44.4</dt><dd>Average mIoU across nine benchmarks</dd></div>
-        <div><dt>33×</dt><dd>Fewer parameters than Qwen3.6-27B</dd></div>
-        <div><dt>11.5×</dt><dd>Fewer inference FLOPs than Qwen3.6-27B</dd></div>
+        <div><dt>33×</dt><dd>Fewer parameters than <span>Qwen3.6-27B</span></dd></div>
+        <div><dt>11.5×</dt><dd>Fewer inference FLOPs than <span>Qwen3.6-27B</span></dd></div>
       </dl>
+
+      <figure class="shell grounding-overview">
+        <picture>
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg" width="380" height="688">
+          <img src="assets/grounding-overview.svg" width="1120" height="342" alt="The video and a text query pass through GAM. The OMTG-Bench query returns studio conversation intervals at approximately 5.3–23.4 and 154.2–161.5 seconds. The COIN query returns the faucet installation interval at approximately 67.8–91.8 seconds.">
+        </picture>
+        <figcaption>Precomputed GAM predictions on OMTG-Bench and COIN.</figcaption>
+      </figure>
     </section>
 
     <section class="section shell abstract" id="abstract" aria-labelledby="abstract-title">
