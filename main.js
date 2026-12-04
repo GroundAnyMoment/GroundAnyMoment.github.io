@@ -127,20 +127,17 @@ const charts = {
     file: "model-size-performance.webp",
     label: "model-size",
     alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.",
-    caption: "GAM and GAM-High achieve higher mean grounding scores than similarly sized VLM baselines.",
   },
   flops: {
     file: "flops-performance.webp",
     label: "inference FLOPs",
     alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against inference TFLOPs per query.",
-    caption: "GAM 0.8B scores 44.4 mIoU using 57.41 TFLOPs per query. Qwen3.6-27B scores 43.5 mIoU using 662.20 TFLOPs per query.",
   },
 };
 
 const chartButtons = document.querySelectorAll("[data-chart]");
 const chartLink = document.querySelector("#chart-link");
 const chartImage = document.querySelector("#result-chart");
-const chartCaption = document.querySelector("#chart-caption");
 
 chartButtons.forEach(button => {
   button.addEventListener("click", () => {
@@ -150,7 +147,6 @@ chartButtons.forEach(button => {
     chartImage.alt = chart.alt;
     chartLink.href = url;
     chartLink.setAttribute("aria-label", `Open the ${chart.label} chart at full size`);
-    chartCaption.textContent = chart.caption;
     chartButtons.forEach(option => {
       option.setAttribute("aria-pressed", String(option === button));
     });

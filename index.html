@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#f6f7fc">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=3b75b4d8b0">
-  <script src="main.js?v=57803cd1e9" defer></script>
+  <link rel="stylesheet" href="styles.css?v=776e0e131b">
+  <script src="main.js?v=fca371fdd9" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -21,6 +21,7 @@
       <nav class="site-nav" aria-label="Page sections">
         <a href="#method">Method</a>
         <a href="#results">Results</a>
+        <a href="#efficiency">Efficiency</a>
         <a href="#case-studies">Case studies</a>
       </nav>
     </div>
@@ -128,11 +129,46 @@
     </section>
 
     <section class="section shell" id="results" aria-labelledby="results-title">
-      <div class="section-heading results-heading">
-        <div>
-          <h2 id="results-title">Results</h2>
-          <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
-        </div>
+      <div class="section-heading">
+        <h2 id="results-title">Main Results</h2>
+        <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
+      </div>
+      <div class="finding-grid">
+        <article class="finding">
+          <h3>GAM outperforms all baselines overall</h3>
+          <p>GAM 0.8B reaches <strong>44.4 average mIoU</strong> and 43.5 R1@0.5, compared with 43.5 and 43.5 for Qwen3.6-27B. It improves on TimeLens2-8B by 2.3 mIoU and 2.6 R1@0.5 points.</p>
+        </article>
+        <article class="finding">
+          <h3>Scaling improves grounding ability</h3>
+          <p>Average mIoU rises from 44.4 to 45.9 to <strong>47.8</strong> as GAM scales from 0.8B to 2B to 4B. Both metrics improve on every single-moment setting, and GAM 4B achieves the highest average R1@0.5 at 48.2.</p>
+        </article>
+        <article class="finding">
+          <h3>GAM-High rivals GAM 4B</h3>
+          <p>With post-backbone spatial pooling, GAM-High 0.8B reaches <strong>47.9 average mIoU</strong> and 48.0 R1@0.5, close to GAM 4B’s 47.8 and 48.2. It improves both metrics over GAM 0.8B in nine of ten evaluation settings.</p>
+        </article>
+        <article class="finding">
+          <h3>GAM outperforms same-data Qwen3.5-0.8B SFT</h3>
+          <p>GAM 0.8B reaches 44.4 mIoU and 43.5 R1@0.5, compared with 38.8 and 39.0 for the autoregressive baseline fine-tuned on the same data. <strong>GAM-High improves both metrics in all ten settings.</strong></p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section shell efficiency-section" id="efficiency" aria-labelledby="efficiency-title">
+      <div class="section-heading">
+        <h2 id="efficiency-title">Efficiency Analysis</h2>
+      </div>
+      <div class="finding-grid">
+        <article class="finding">
+          <h3>Parameter Efficiency</h3>
+          <p>GAM and GAM-High are above the VLM baselines’ performance–parameter Pareto frontier for both metrics. GAM 0.8B scores 44.42 mIoU versus 43.50 for Qwen3.6-27B with <strong>about 3% of its parameters</strong>.</p>
+        </article>
+        <article class="finding">
+          <h3>Computing Efficiency</h3>
+          <p>GAM and GAM-High are above the VLM baselines’ performance–FLOPs Pareto frontier for both metrics. GAM 0.8B reaches 44.42 mIoU using 57.41 TFLOPs per query, <strong>8.7% of the compute</strong> used by Qwen3.6-27B.</p>
+        </article>
+      </div>
+
+      <div class="chart-toolbar">
         <div class="segmented chart-switch" role="group" aria-label="Efficiency comparison">
           <button type="button" data-chart="model-size" aria-pressed="true">Model size</button>
           <button type="button" data-chart="flops" aria-pressed="false">Inference FLOPs</button>
@@ -143,24 +179,7 @@
         <a id="chart-link" href="assets/model-size-performance.webp" target="_blank" rel="noopener" aria-label="Open the model-size chart at full size">
           <img id="result-chart" src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.">
         </a>
-        <figcaption id="chart-caption" aria-live="polite">GAM and GAM-High achieve higher mean grounding scores than similarly sized VLM baselines.</figcaption>
       </figure>
-
-      <div class="table-card">
-        <table>
-          <caption>Average scores across ten evaluation settings</caption>
-          <thead>
-            <tr><th scope="col">Model</th><th scope="col">mIoU</th><th scope="col">R1@0.5</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Qwen3.6-27B</th><td>43.5</td><td>43.5</td></tr>
-            <tr><th scope="row">GAM 0.8B</th><td>44.4</td><td>43.5</td></tr>
-            <tr><th scope="row">GAM 2B</th><td>45.9</td><td>45.5</td></tr>
-            <tr><th scope="row">GAM 4B</th><td>47.8</td><td><strong>48.2</strong></td></tr>
-            <tr class="highlight"><th scope="row">GAM-High 0.8B</th><td><strong>47.9</strong></td><td>48.0</td></tr>
-          </tbody>
-        </table>
-      </div>
     </section>
 
     <section class="section section-tinted" id="case-studies" aria-labelledby="cases-title">
