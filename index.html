@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#f6f7fc">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=6991fef522">
-  <script src="main.js?v=b2cdfc4828" defer></script>
+  <link rel="stylesheet" href="styles.css?v=23d813a420">
+  <script src="main.js?v=15c005dee1" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -59,10 +59,10 @@
 
       <figure class="shell grounding-overview">
         <picture>
-          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg" width="380" height="688">
-          <img src="assets/grounding-overview.svg" width="1120" height="342" alt="The video and a text query pass through GAM. The OMTG-Bench query returns studio conversation intervals at approximately 5.3–23.4 and 154.2–161.5 seconds. The COIN query returns the faucet installation interval at approximately 67.8–91.8 seconds.">
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=c8972aa925" width="380" height="1004">
+          <img src="assets/grounding-overview.svg?v=a9174e1d24" width="1120" height="390" alt="Video tokens, language tokens, and learnable moment slots are jointly contextualized by a pretrained VLM. The start and end heads determine intervals, while the membership head supplies confidence. GAM predicts two moments on OMTG-Bench and one on COIN.">
         </picture>
-        <figcaption>Precomputed GAM predictions on OMTG-Bench and COIN.</figcaption>
+        <figcaption>GAM’s grounding pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
       </figure>
     </section>
 
@@ -660,30 +660,28 @@
       <div class="section-heading">
         <h2 id="efficiency-title">Efficiency Analysis</h2>
       </div>
-      <div class="findings">
+      <div class="findings efficiency-findings">
         <article class="finding">
           <h3>Parameter Efficiency</h3>
           <p>GAM and GAM-High are above the VLM baselines’ performance–parameter Pareto frontier for both metrics. GAM 0.8B scores 44.42 mIoU versus 43.50 for Qwen3.6-27B with <strong>about 3% of its parameters</strong>.</p>
+          <figure class="figure comparison" data-pdf-figure>
+            <div class="chart-preview">
+              <img src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Mean mIoU and R1 at IoU 0.5 versus model parameters.">
+            </div>
+            <figcaption><a href="assets/model-size-performance.pdf" target="_blank" rel="noopener">Open model size PDF</a></figcaption>
+          </figure>
         </article>
         <article class="finding">
           <h3>Computing Efficiency</h3>
           <p>GAM and GAM-High are above the VLM baselines’ performance–FLOPs Pareto frontier for both metrics. GAM 0.8B reaches 44.42 mIoU using 57.41 TFLOPs per query, <strong>8.7% of the compute</strong> used by Qwen3.6-27B.</p>
+          <figure class="figure comparison" data-pdf-figure>
+            <div class="chart-preview">
+              <img src="assets/flops-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Mean mIoU and R1 at IoU 0.5 versus inference TFLOPs per query.">
+            </div>
+            <figcaption><a href="assets/flops-performance.pdf" target="_blank" rel="noopener">Open inference FLOPs PDF</a></figcaption>
+          </figure>
         </article>
       </div>
-
-      <div class="chart-toolbar">
-        <div class="segmented chart-switch" role="group" aria-label="Efficiency comparison">
-          <button type="button" data-chart="model-size" aria-pressed="true">Model size</button>
-          <button type="button" data-chart="flops" aria-pressed="false">Inference FLOPs</button>
-        </div>
-      </div>
-
-      <figure class="figure comparison">
-        <div id="chart-preview" class="chart-preview">
-          <img id="result-chart" src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.">
-        </div>
-        <figcaption><a id="chart-link" href="assets/model-size-performance.pdf" target="_blank" rel="noopener">Open PDF</a></figcaption>
-      </figure>
     </section>
 
   </main>

@@ -1,34 +1,17 @@
-const charts = {
-  "model-size": {
-    asset: "model-size-performance",
-    label: "model-size",
-    alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.",
-  },
-  flops: {
-    asset: "flops-performance",
-    label: "inference FLOPs",
-    alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against inference TFLOPs per query.",
-  },
-};
-
-const chartButtons = document.querySelectorAll("[data-chart]");
-const chartLink = document.querySelector("#chart-link");
-const chartPreview = document.querySelector("#chart-preview");
-const chartImage = document.querySelector("#result-chart");
-let chartVisible = false;
-let chartRevision = 0;
 let pdfModule;
 
-async function renderChartPdf() {
-  const revision = ++chartRevision;
-  const url = chartLink.href;
-  const alt = chartImage.alt;
+async function renderChartPdf(figure) {
+  const url = figure.querySelector("a").href;
+  const preview = figure.querySelector(".chart-preview");
+  const image = preview.querySelector("img");
   let loadingTask;
 
   try {
-    pdfModule ??= import("./assets/pdfjs/pdf.min.js");
+    pdfModule ??= import("./assets/pdfjs/pdf.min.js").then(pdfjs => {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.js", document.baseURI).href;
+      return pdfjs;
+    });
     const pdfjs = await pdfModule;
-    pdfjs.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.js", document.baseURI).href;
     loadingTask = pdfjs.getDocument({ url, useWasm: false });
     const pdf = await loadingTask.promise;
     const page = await pdf.getPage(1);
@@ -37,9 +20,9 @@ async function renderChartPdf() {
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", alt);
+    canvas.setAttribute("aria-label", image.alt);
     await page.render({ canvas, viewport }).promise;
-    if (revision === chartRevision) chartPreview.replaceChildren(canvas);
+    preview.replaceChildren(canvas);
   } catch {
     // The image and original PDF link remain available if the viewer fails.
   } finally {
@@ -49,28 +32,12 @@ async function renderChartPdf() {
 
 if (location.protocol !== "file:") {
   const observer = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      observer.disconnect();
-      chartVisible = true;
-      renderChartPdf();
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      renderChartPdf(entry.target);
     }
   }, { rootMargin: "200px" });
-  observer.observe(chartPreview);
-}
 
-chartButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    if (button.getAttribute("aria-pressed") === "true") return;
-    const chart = charts[button.dataset.chart];
-    const base = `assets/${chart.asset}`;
-    chartImage.src = `${base}.webp`;
-    chartImage.alt = chart.alt;
-    chartLink.href = `${base}.pdf`;
-    chartLink.setAttribute("aria-label", `Open the ${chart.label} chart PDF`);
-    chartPreview.replaceChildren(chartImage);
-    chartButtons.forEach(option => {
-      option.setAttribute("aria-pressed", String(option === button));
-    });
-    if (chartVisible) renderChartPdf();
-  });
-});
+  document.querySelectorAll("[data-pdf-figure]").forEach(figure => observer.observe(figure));
+}
