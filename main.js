@@ -1,135 +1,117 @@
 const examples = {
   omtg: {
-    dataset: "OMTG-Bench",
-    scene: "OMTG-Bench studio conversation",
-    query: "Again in the studio, the man and the woman are talking.",
-    source: "https://huggingface.co/datasets/insomnia7/omtg_bench",
     duration: 165.8,
-    times: [0, 7, 20, 40, 60, 80, 110, 140, 157, 161],
-    openingFrame: 2,
-    iou: "94.3",
-    // The track positions are read from the paper's qualitative comparison.
-    truth: [[3.1, 14.1], [93.2, 97.8]],
-    prediction: [[3.2, 14.1], [93, 97.4]],
-    summary: "Ground truth and GAM prediction both mark two studio conversation intervals.",
+    truth: [[5, 23], [155, 162]],
+    // Prediction positions are read from the paper's qualitative figure.
+    spans: [[5.3, 23.4], [154.2, 161.5]],
+    score: "2 matches · 94.3% IoU",
   },
   coin: {
-    dataset: "COIN",
-    scene: "Faucet installation",
-    query: "install the new faucet",
-    source: "https://www.youtube.com/watch?v=UZg6k8DdL0c",
     duration: 175.1,
-    times: [0, 45, 70.3, 80, 89.9, 100, 116, 138, 154, 171],
-    openingFrame: 3,
-    iou: "98.0",
-    truth: [[38.7, 52.7]],
-    prediction: [[38.7, 52.4]],
-    summary: "GAM predicts one interval that almost completely overlaps the annotated faucet installation.",
+    truth: [[68, 92]],
+    spans: [[67.8, 91.8]],
+    score: "1 match · 98.0% IoU",
   },
 };
 
-const video = document.querySelector("#demo-video");
-const videoExtension = video.canPlayType('video/webm; codecs="vp9"') ? "webm" : "mp4";
-const filmstrip = document.querySelector("#filmstrip");
-const timeline = document.querySelector("#timeline");
-const frameTime = document.querySelector("#frame-time");
-const exampleButtons = document.querySelectorAll("[data-example]");
-let activeExample;
-let frameButtons = [];
+const videos = document.querySelectorAll(".demo-case video");
 
-function setIntervals(track, intervals) {
+function renderIntervals(track, intervals, duration) {
   const markers = intervals.map(([start, end]) => {
     const marker = document.createElement("span");
     marker.className = "interval";
-    marker.style.left = `${start}%`;
-    marker.style.width = `${end - start}%`;
+    marker.style.left = `${100 * start / duration}%`;
+    marker.style.width = `${100 * (end - start) / duration}%`;
     return marker;
   });
   track.replaceChildren(...markers);
 }
 
-function showExample(key) {
-  const example = examples[key];
-  const openingTime = example.times[example.openingFrame];
-  activeExample = example;
-  video.pause();
-  const asset = `assets/${key}-demo.${videoExtension}`;
-  video.poster = `assets/${key}-${openingTime}s.webp`;
-  video.setAttribute("aria-label", example.scene);
-  if (video.getAttribute("src") !== asset) {
-    video.src = asset;
-    video.load();
-  }
+document.querySelectorAll("[data-demo]").forEach(demo => {
+  const { duration, truth, spans, score } = examples[demo.dataset.demo];
+  const video = demo.querySelector("video");
+  const run = demo.querySelector(".run-query");
+  const status = demo.querySelector(".demo-score");
+  const timeline = demo.querySelector(".timeline");
+  const prediction = demo.querySelector(".predicted");
+  const matches = demo.querySelector(".demo-matches");
+  let clip;
 
-  document.querySelector("#dataset").textContent = example.dataset;
-  document.querySelector("#demo-query").textContent = example.query;
-  document.querySelector("#clip-length").textContent = `${example.duration.toFixed(1)} s`;
-  document.querySelector("#demo-score").textContent = `${example.iou}% IoU on this query`;
-  document.querySelector("#demo-source").href = example.source;
-  timeline.setAttribute("aria-label", example.summary);
-  setIntervals(document.querySelector("#truth-track"), example.truth);
-  setIntervals(document.querySelector("#prediction-track"), example.prediction);
+  renderIntervals(demo.querySelector(".truth"), truth, duration);
 
-  frameButtons = example.times.map(time => {
+  const buttons = spans.map((span, index) => {
     const button = document.createElement("button");
-    const thumbnail = document.createElement("img");
-    const timestamp = document.createElement("span");
     button.type = "button";
-    button.setAttribute("aria-label", `View frame at ${time.toFixed(1)} seconds`);
-    thumbnail.src = `assets/${key}-${time}s.webp`;
-    thumbnail.alt = "";
-    timestamp.textContent = `${time}s`;
-    timestamp.setAttribute("aria-hidden", "true");
-    button.append(thumbnail, timestamp);
-    button.addEventListener("click", () => seekTo(time));
+    button.className = "match-button";
+    button.textContent = `Match ${index + 1}`;
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => jumpToMatch(index));
     return button;
   });
-  filmstrip.replaceChildren(...frameButtons);
-  filmstrip.scrollLeft = 0;
 
-  seekTo(openingTime);
-  exampleButtons.forEach(button => {
-    button.setAttribute("aria-pressed", String(button.dataset.example === key));
-  });
-}
-
-function seekTo(time) {
-  video.currentTime = time;
-  updatePlayhead(time);
-}
-
-function updatePlayhead(time) {
-  const { duration, times } = activeExample;
-  frameTime.textContent = `${time.toFixed(1)} s`;
-  timeline.style.setProperty("--cursor", `${100 * Math.min(time, duration) / duration}%`);
-  const nextFrame = times.findIndex(frame => frame > time + .05);
-  const currentFrame = nextFrame === -1 ? times.length - 1 : Math.max(nextFrame - 1, 0);
-  if (frameButtons[currentFrame]?.getAttribute("aria-pressed") !== "true") {
-    frameButtons.forEach((button, index) => {
-      button.setAttribute("aria-pressed", String(index === currentFrame));
+  function jumpToMatch(index) {
+    clip = spans[index];
+    buttons.forEach((button, position) => {
+      button.setAttribute("aria-pressed", String(position === index));
+    });
+    for (const [position, marker] of Array.from(prediction.children).entries()) {
+      marker.classList.toggle("active", position === index);
+    }
+    status.textContent = score;
+    video.controls = true;
+    video.currentTime = clip[0];
+    updatePlayhead(clip[0]);
+    video.play().catch(error => {
+      if (error.name !== "AbortError") {
+        status.textContent = "Match selected. Use the video controls to play.";
+      }
     });
   }
-}
 
-video.addEventListener("timeupdate", () => {
-  if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-    updatePlayhead(video.currentTime);
+  function updatePlayhead(time) {
+    timeline.style.setProperty("--cursor", `${100 * Math.min(time, duration) / duration}%`);
   }
-});
 
-exampleButtons.forEach(button => {
-  button.addEventListener("click", () => showExample(button.dataset.example));
+  run.addEventListener("click", () => {
+    if (!matches.hasChildNodes()) {
+      renderIntervals(prediction, spans, duration);
+      matches.replaceChildren(...buttons);
+      timeline.setAttribute("aria-label", "Ground-truth and GAM prediction timelines");
+    }
+    jumpToMatch(0);
+  });
+
+  video.addEventListener("play", () => {
+    for (const other of videos) {
+      if (other !== video) other.pause();
+    }
+  });
+
+  video.addEventListener("seeking", () => {
+    if (clip && (video.currentTime < clip[0] || video.currentTime > clip[1])) {
+      clip = undefined;
+    }
+  });
+
+  video.addEventListener("timeupdate", () => {
+    if (clip && !video.seeking && video.currentTime >= clip[1]) {
+      const end = clip[1];
+      clip = undefined;
+      video.pause();
+      video.currentTime = end;
+    }
+    updatePlayhead(video.currentTime);
+  });
 });
-showExample("omtg");
 
 const charts = {
   "model-size": {
-    file: "model-size-performance.webp",
+    asset: "model-size-performance",
     label: "model-size",
     alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.",
   },
   flops: {
-    file: "flops-performance.webp",
+    asset: "flops-performance",
     label: "inference FLOPs",
     alt: "Two plots compare mean mIoU and R1 at IoU 0.5 against inference TFLOPs per query.",
   },
@@ -137,18 +119,64 @@ const charts = {
 
 const chartButtons = document.querySelectorAll("[data-chart]");
 const chartLink = document.querySelector("#chart-link");
+const chartPreview = document.querySelector("#chart-preview");
 const chartImage = document.querySelector("#result-chart");
+let chartVisible = false;
+let chartRevision = 0;
+let pdfModule;
+
+async function renderChartPdf() {
+  const revision = ++chartRevision;
+  const url = chartLink.href;
+  const alt = chartImage.alt;
+  let loadingTask;
+
+  try {
+    pdfModule ??= import("./assets/pdfjs/pdf.min.js");
+    const pdfjs = await pdfModule;
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.js", document.baseURI).href;
+    loadingTask = pdfjs.getDocument({ url, useWasm: false });
+    const pdf = await loadingTask.promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 4 });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", alt);
+    await page.render({ canvas, viewport }).promise;
+    if (revision === chartRevision) chartPreview.replaceChildren(canvas);
+  } catch {
+    // The image and original PDF link remain available if the viewer fails.
+  } finally {
+    if (loadingTask) await loadingTask.destroy();
+  }
+}
+
+if (location.protocol !== "file:") {
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      observer.disconnect();
+      chartVisible = true;
+      renderChartPdf();
+    }
+  }, { rootMargin: "200px" });
+  observer.observe(chartPreview);
+}
 
 chartButtons.forEach(button => {
   button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") === "true") return;
     const chart = charts[button.dataset.chart];
-    const url = `assets/${chart.file}`;
-    chartImage.src = url;
+    const base = `assets/${chart.asset}`;
+    chartImage.src = `${base}.webp`;
     chartImage.alt = chart.alt;
-    chartLink.href = url;
-    chartLink.setAttribute("aria-label", `Open the ${chart.label} chart at full size`);
+    chartLink.href = `${base}.pdf`;
+    chartLink.setAttribute("aria-label", `Open the ${chart.label} chart PDF`);
+    chartPreview.replaceChildren(chartImage);
     chartButtons.forEach(option => {
       option.setAttribute("aria-pressed", String(option === button));
     });
+    if (chartVisible) renderChartPdf();
   });
 });

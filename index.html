@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#f6f7fc">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=776e0e131b">
-  <script src="main.js?v=fca371fdd9" defer></script>
+  <link rel="stylesheet" href="styles.css?v=31a7f58264">
+  <script src="main.js?v=e3bdff3d07" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -22,7 +22,6 @@
         <a href="#method">Method</a>
         <a href="#results">Results</a>
         <a href="#efficiency">Efficiency</a>
-        <a href="#case-studies">Case studies</a>
       </nav>
     </div>
   </header>
@@ -56,38 +55,66 @@
 
         <section class="demo" aria-labelledby="demo-title">
           <div class="demo-top">
-            <h2 id="demo-title">Grounding preview</h2>
-            <div class="segmented demo-switch" role="group" aria-label="Grounding example">
-              <button type="button" data-example="omtg" aria-pressed="true">Repeated event</button>
-              <button type="button" data-example="coin" aria-pressed="false">Single event</button>
-            </div>
+            <h2 id="demo-title">Grounding demo</h2>
+            <p>Precomputed GAM predictions</p>
           </div>
-
-          <div class="demo-media">
-            <video id="demo-video" poster="assets/omtg-20s.webp" aria-label="OMTG-Bench studio conversation" controls muted playsinline preload="metadata">
-              <source src="assets/omtg-demo.webm" type='video/webm; codecs="vp9"'>
-              <source src="assets/omtg-demo.mp4" type="video/mp4">
-            </video>
-            <span class="frame-tag" id="dataset">OMTG-Bench</span>
-            <span class="frame-time" id="frame-time">20.0 s</span>
-          </div>
-
-          <div class="filmstrip" id="filmstrip" role="group" aria-label="Sampled video frames"></div>
-          <p class="query"><span>Query</span> <q id="demo-query">Again in the studio, the man and the woman are talking.</q></p>
-
-          <div class="timeline" id="timeline" role="img" aria-label="Annotated and predicted video intervals">
-            <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span id="clip-length">165.8 s</span></div>
-            <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
-            <div class="timeline-tracks" aria-hidden="true">
-              <div class="track" id="truth-track"></div>
-              <div class="track predicted" id="prediction-track"></div>
-              <span class="playhead"></span>
-            </div>
-          </div>
-
-          <div class="demo-footer">
-            <p class="demo-score" id="demo-score" aria-live="polite">94.3% IoU on this query</p>
-            <a id="demo-source" href="https://huggingface.co/datasets/insomnia7/omtg_bench" target="_blank" rel="noopener">Video source</a>
+          <div class="demo-grid">
+            <article class="demo-case" data-demo="omtg" aria-labelledby="omtg-title">
+              <div class="demo-heading">
+                <h3 id="omtg-title">OMTG-Bench</h3>
+                <span>Repeated event</span>
+              </div>
+              <p class="demo-query"><q>Again in the studio, the man and the woman are talking.</q></p>
+              <div class="demo-media">
+                <video poster="assets/omtg-20s.webp" aria-label="OMTG-Bench video" muted playsinline preload="none">
+                  <source src="assets/omtg-demo.webm" type='video/webm; codecs="vp9"'>
+                  <source src="assets/omtg-demo.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-actions">
+                <button class="run-query" type="button">Run query</button>
+                <p class="demo-score" role="status"></p>
+              </div>
+              <div class="timeline" role="img" aria-label="Ground-truth timeline">
+                <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span>165.8 s</span></div>
+                <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
+                <div class="timeline-tracks" aria-hidden="true">
+                  <div class="track truth"></div>
+                  <div class="track predicted"></div>
+                  <span class="playhead"></span>
+                </div>
+              </div>
+              <div class="demo-matches" role="group" aria-label="Predicted matches"></div>
+              <a class="demo-source" href="https://huggingface.co/datasets/insomnia7/omtg_bench" target="_blank" rel="noopener">Video source</a>
+            </article>
+            <article class="demo-case" data-demo="coin" aria-labelledby="coin-title">
+              <div class="demo-heading">
+                <h3 id="coin-title">COIN</h3>
+                <span>Single event</span>
+              </div>
+              <p class="demo-query"><q>Install the new faucet.</q></p>
+              <div class="demo-media">
+                <video poster="assets/coin-80s.webp" aria-label="COIN video" muted playsinline preload="none">
+                  <source src="assets/coin-demo.webm" type='video/webm; codecs="vp9"'>
+                  <source src="assets/coin-demo.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="demo-actions">
+                <button class="run-query" type="button">Run query</button>
+                <p class="demo-score" role="status"></p>
+              </div>
+              <div class="timeline" role="img" aria-label="Ground-truth timeline">
+                <div class="timeline-axis" aria-hidden="true"><span>0 s</span><span>175.1 s</span></div>
+                <div class="timeline-labels" aria-hidden="true"><span>Ground truth</span><span>GAM 0.8B</span></div>
+                <div class="timeline-tracks" aria-hidden="true">
+                  <div class="track truth"></div>
+                  <div class="track predicted"></div>
+                  <span class="playhead"></span>
+                </div>
+              </div>
+              <div class="demo-matches" role="group" aria-label="Predicted matches"></div>
+              <a class="demo-source" href="https://www.youtube.com/watch?v=UZg6k8DdL0c" target="_blank" rel="noopener">Video source</a>
+            </article>
           </div>
         </section>
       </div>
@@ -133,7 +160,543 @@
         <h2 id="results-title">Main Results</h2>
         <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
       </div>
-      <div class="finding-grid">
+      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Scroll to see all models and benchmarks.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results table">
+        <table class="main-table" aria-describedby="main-table-note">
+          <caption>Grounding performance across nine benchmarks</caption>
+          <thead>
+            <tr>
+              <th rowspan="3" scope="col" class="size-column">Size</th>
+              <th rowspan="3" scope="col" class="model-column">Model</th>
+              <th colspan="10" scope="colgroup">Multi-moment</th>
+              <th colspan="10" scope="colgroup">Single-moment</th>
+              <th colspan="2" rowspan="2" scope="colgroup" class="average">Avg.</th>
+            </tr>
+            <tr>
+              <th colspan="2" scope="colgroup">OMTG</th>
+              <th colspan="2" scope="colgroup">Soccer-GMR</th>
+              <th colspan="2" scope="colgroup">ST-Evidence</th>
+              <th colspan="2" scope="colgroup">ProcObject (multi)</th>
+              <th colspan="2" scope="colgroup">EG-VQA</th>
+              <th colspan="2" scope="colgroup">ActivityNet</th>
+              <th colspan="2" scope="colgroup">QVHighlights</th>
+              <th colspan="2" scope="colgroup">LongVALE</th>
+              <th colspan="2" scope="colgroup">COIN</th>
+              <th colspan="2" scope="colgroup">ProcObject (single)</th>
+            </tr>
+            <tr>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
+              <th scope="col" class="average">mIoU</th><th scope="col" class="average">R1@0.5</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="table-group"><th colspan="24" scope="rowgroup">Detection Base</th></tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">Moment-DETR</th>
+              <td>46.9</td><td>44.4</td>
+              <td>25.5</td><td>15.8</td>
+              <td>40.8</td><td>29.9</td>
+              <td>60.3</td><td>65.7</td>
+              <td>41.9</td><td>37.3</td>
+              <td>27.0</td><td>24.2</td>
+              <td>47.0</td><td>47.9</td>
+              <td>22.4</td><td>20.9</td>
+              <td>29.0</td><td>29.4</td>
+              <td>37.5</td><td>38.2</td>
+              <td class="average">37.8</td><td class="average">35.4</td>
+            </tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">CG-DETR</th>
+              <td>46.0</td><td>45.0</td>
+              <td>26.4</td><td>16.7</td>
+              <td>38.1</td><td>28.1</td>
+              <td>59.9</td><td>64.0</td>
+              <td>42.1</td><td>37.4</td>
+              <td>28.1</td><td>25.2</td>
+              <td>48.2</td><td>49.3</td>
+              <td>24.4</td><td>23.3</td>
+              <td>31.2</td><td>32.2</td>
+              <td>38.5</td><td>36.0</td>
+              <td class="average">38.3</td><td class="average">35.7</td>
+            </tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">EaTR</th>
+              <td>48.7</td><td>47.8</td>
+              <td>27.2</td><td>17.7</td>
+              <td>39.2</td><td>27.4</td>
+              <td>60.3</td><td>65.2</td>
+              <td>42.9</td><td>40.0</td>
+              <td>29.2</td><td>26.5</td>
+              <td>47.5</td><td>49.5</td>
+              <td>24.0</td><td>23.1</td>
+              <td>30.5</td><td>30.9</td>
+              <td>38.5</td><td>37.0</td>
+              <td class="average">38.8</td><td class="average">36.5</td>
+            </tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">FlashVTG</th>
+              <td>46.4</td><td>41.6</td>
+              <td>19.7</td><td>2.4</td>
+              <td>41.6</td><td>32.9</td>
+              <td>60.3</td><td>64.5</td>
+              <td>43.3</td><td>40.9</td>
+              <td>26.0</td><td>22.5</td>
+              <td>46.8</td><td>48.2</td>
+              <td>21.1</td><td>20.0</td>
+              <td>25.5</td><td>23.1</td>
+              <td>37.8</td><td>38.7</td>
+              <td class="average">36.9</td><td class="average">33.5</td>
+            </tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">GMR</th>
+              <td>46.4</td><td>42.8</td>
+              <td>15.4</td><td>3.9</td>
+              <td>42.6</td><td>30.5</td>
+              <td>60.3</td><td>65.4</td>
+              <td>44.6</td><td>41.1</td>
+              <td>26.4</td><td>24.4</td>
+              <td>44.6</td><td>46.7</td>
+              <td>19.5</td><td>19.7</td>
+              <td>24.8</td><td>24.7</td>
+              <td>36.6</td><td>35.5</td>
+              <td class="average">36.1</td><td class="average">33.5</td>
+            </tr>
+          </tbody>
+          <tbody>
+            <tr class="table-group"><th colspan="24" scope="rowgroup">LLM Base</th></tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">GPT-6.1-Terra</th>
+              <td>62.5</td><td>62.5</td>
+              <td>18.3</td><td>3.6</td>
+              <td>40.0</td><td>35.3</td>
+              <td>33.0</td><td>18.9</td>
+              <td>34.3</td><td>31.3</td>
+              <td>64.0</td><td>73.5</td>
+              <td>67.9</td><td>71.6</td>
+              <td>52.3</td><td>59.0</td>
+              <td>37.5</td><td>38.9</td>
+              <td>30.4</td><td>31.1</td>
+              <td class="average">44.0</td><td class="average">42.6</td>
+            </tr>
+            <tr>
+              <td class="size-column">—</td><th class="model-column" scope="row">Gemini-3.8-Flash</th>
+              <td>54.0</td><td>56.2</td>
+              <td>20.7</td><td>5.5</td>
+              <td>41.2</td><td>29.4</td>
+              <td>32.9</td><td>21.6</td>
+              <td>27.2</td><td>22.9</td>
+              <td>60.8</td><td>68.8</td>
+              <td>65.8</td><td>69.0</td>
+              <td>56.3</td><td>62.9</td>
+              <td>35.6</td><td>36.3</td>
+              <td>29.6</td><td>26.7</td>
+              <td class="average">42.4</td><td class="average">39.9</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3-VL-30B-A3B</th>
+              <td>56.7</td><td>62.2</td>
+              <td>10.4</td><td>3.5</td>
+              <td>33.9</td><td>26.8</td>
+              <td>30.1</td><td>25.7</td>
+              <td>32.1</td><td>29.9</td>
+              <td>49.7</td><td>54.1</td>
+              <td>60.3</td><td>66.7</td>
+              <td>33.9</td><td>34.8</td>
+              <td>35.0</td><td>36.0</td>
+              <td>32.3</td><td>28.5</td>
+              <td class="average">37.4</td><td class="average">36.8</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.5-27B</th>
+              <td><strong>64.3</strong></td><td><strong>73.8</strong></td>
+              <td>14.0</td><td>5.3</td>
+              <td>43.1</td><td>42.1</td>
+              <td>36.6</td><td>30.2</td>
+              <td>33.8</td><td>31.1</td>
+              <td>54.3</td><td>58.2</td>
+              <td>65.2</td><td>70.9</td>
+              <td>42.2</td><td>42.2</td>
+              <td>38.6</td><td>39.8</td>
+              <td>33.0</td><td>29.0</td>
+              <td class="average">42.5</td><td class="average">42.3</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.6-27B</th>
+              <td>60.4</td><td>67.8</td>
+              <td>14.8</td><td>6.8</td>
+              <td>42.6</td><td>39.0</td>
+              <td>44.7</td><td>42.7</td>
+              <td>39.9</td><td>38.0</td>
+              <td>52.9</td><td>56.5</td>
+              <td>63.3</td><td>68.3</td>
+              <td>43.6</td><td>44.5</td>
+              <td>37.8</td><td>39.1</td>
+              <td>35.1</td><td>32.8</td>
+              <td class="average">43.5</td><td class="average">43.5</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.8-27B</th>
+              <td>63.1</td><td>71.6</td>
+              <td>13.1</td><td>6.3</td>
+              <td><strong>45.9</strong></td><td><strong>43.3</strong></td>
+              <td>33.8</td><td>30.6</td>
+              <td>38.5</td><td>36.5</td>
+              <td>51.7</td><td>55.2</td>
+              <td>63.9</td><td>70.2</td>
+              <td>41.8</td><td>43.6</td>
+              <td>35.6</td><td>36.2</td>
+              <td>33.2</td><td>31.0</td>
+              <td class="average">42.1</td><td class="average">42.4</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Molmo2-8B</th>
+              <td>54.0</td><td>59.4</td>
+              <td>7.3</td><td>1.8</td>
+              <td>33.8</td><td>28.7</td>
+              <td>32.6</td><td>28.7</td>
+              <td>30.1</td><td>27.2</td>
+              <td>46.2</td><td>49.3</td>
+              <td>61.3</td><td>67.8</td>
+              <td>34.0</td><td>32.2</td>
+              <td>30.1</td><td>30.4</td>
+              <td>32.1</td><td>28.5</td>
+              <td class="average">36.2</td><td class="average">35.4</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">InternVL3.5-8B</th>
+              <td>31.6</td><td>25.0</td>
+              <td>4.0</td><td>0.2</td>
+              <td>25.7</td><td>14.6</td>
+              <td>15.9</td><td>9.1</td>
+              <td>24.8</td><td>19.9</td>
+              <td>29.4</td><td>27.4</td>
+              <td>40.3</td><td>41.1</td>
+              <td>20.2</td><td>16.6</td>
+              <td>18.6</td><td>15.2</td>
+              <td>13.7</td><td>7.4</td>
+              <td class="average">22.4</td><td class="average">17.6</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">TimeLens2-8B</th>
+              <td>54.0</td><td>55.6</td>
+              <td>10.8</td><td>4.4</td>
+              <td>43.4</td><td>37.2</td>
+              <td>35.5</td><td>28.2</td>
+              <td>38.8</td><td>36.2</td>
+              <td><strong>56.1</strong></td><td><strong>59.9</strong></td>
+              <td><strong>68.9</strong></td><td><strong>75.0</strong></td>
+              <td>44.6</td><td>45.9</td>
+              <td>35.2</td><td>35.2</td>
+              <td>34.4</td><td>31.3</td>
+              <td class="average">42.2</td><td class="average">40.9</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.5-9B</th>
+              <td>48.4</td><td>55.6</td>
+              <td>11.5</td><td>5.0</td>
+              <td>34.8</td><td>31.1</td>
+              <td>17.8</td><td>13.2</td>
+              <td>24.5</td><td>22.2</td>
+              <td>50.0</td><td>54.1</td>
+              <td>63.2</td><td>69.4</td>
+              <td>43.9</td><td>45.6</td>
+              <td>35.1</td><td>36.5</td>
+              <td>26.7</td><td>22.3</td>
+              <td class="average">35.6</td><td class="average">35.5</td>
+            </tr>
+            <tr>
+              <td class="size-column">≥7B</td><th class="model-column" scope="row">MiMo-V2.6-9B</th>
+              <td>57.2</td><td>62.5</td>
+              <td>6.5</td><td>2.0</td>
+              <td>32.3</td><td>29.9</td>
+              <td>26.0</td><td>25.5</td>
+              <td>29.2</td><td>29.9</td>
+              <td>45.2</td><td>47.2</td>
+              <td>61.2</td><td>66.5</td>
+              <td>32.4</td><td>31.2</td>
+              <td>28.5</td><td>27.1</td>
+              <td>23.8</td><td>20.8</td>
+              <td class="average">34.2</td><td class="average">34.3</td>
+            </tr>
+            <tr>
+              <td class="size-column">4B</td><th class="model-column" scope="row">InternVL3.5-4B</th>
+              <td>27.6</td><td>20.3</td>
+              <td>2.5</td><td>0.4</td>
+              <td>23.9</td><td>19.5</td>
+              <td>13.5</td><td>10.3</td>
+              <td>25.7</td><td>21.7</td>
+              <td>29.0</td><td>26.0</td>
+              <td>40.4</td><td>41.1</td>
+              <td>18.6</td><td>15.0</td>
+              <td>15.7</td><td>11.7</td>
+              <td>14.1</td><td>8.7</td>
+              <td class="average">21.1</td><td class="average">17.5</td>
+            </tr>
+            <tr>
+              <td class="size-column">4B</td><th class="model-column" scope="row">Qwen3-VL-4B</th>
+              <td>39.7</td><td>40.0</td>
+              <td>6.3</td><td>1.3</td>
+              <td>37.2</td><td>29.3</td>
+              <td>31.0</td><td>30.2</td>
+              <td>29.7</td><td>29.1</td>
+              <td>44.2</td><td>46.4</td>
+              <td>56.6</td><td>61.3</td>
+              <td>32.8</td><td>33.1</td>
+              <td>29.6</td><td>29.0</td>
+              <td>31.9</td><td>28.8</td>
+              <td class="average">33.9</td><td class="average">32.8</td>
+            </tr>
+            <tr>
+              <td class="size-column">4B</td><th class="model-column" scope="row">Molmo2-4B</th>
+              <td>54.3</td><td>58.4</td>
+              <td>7.5</td><td>0.9</td>
+              <td>34.3</td><td>32.3</td>
+              <td>26.6</td><td>21.8</td>
+              <td>27.9</td><td>25.6</td>
+              <td>44.3</td><td>47.2</td>
+              <td>60.2</td><td>66.8</td>
+              <td>35.3</td><td>34.3</td>
+              <td>26.9</td><td>27.3</td>
+              <td>24.2</td><td>18.1</td>
+              <td class="average">34.2</td><td class="average">33.3</td>
+            </tr>
+            <tr>
+              <td class="size-column">4B</td><th class="model-column" scope="row">TimeLens2-4B</th>
+              <td>55.7</td><td>58.1</td>
+              <td>9.2</td><td>2.4</td>
+              <td>43.6</td><td>42.1</td>
+              <td>35.9</td><td>31.1</td>
+              <td>38.6</td><td>35.9</td>
+              <td>55.2</td><td>58.6</td>
+              <td>68.7</td><td>74.5</td>
+              <td>43.8</td><td>44.5</td>
+              <td>34.9</td><td>34.4</td>
+              <td>31.7</td><td>27.3</td>
+              <td class="average">41.7</td><td class="average">40.9</td>
+            </tr>
+            <tr>
+              <td class="size-column">4B</td><th class="model-column" scope="row">Qwen3.5-4B Base</th>
+              <td>58.9</td><td>66.9</td>
+              <td>10.1</td><td>3.3</td>
+              <td>40.9</td><td>39.0</td>
+              <td>25.7</td><td>19.9</td>
+              <td>27.9</td><td>26.1</td>
+              <td>49.9</td><td>52.9</td>
+              <td>63.5</td><td>68.9</td>
+              <td>39.7</td><td>40.1</td>
+              <td>35.5</td><td>35.6</td>
+              <td>29.3</td><td>25.6</td>
+              <td class="average">38.1</td><td class="average">37.8</td>
+            </tr>
+            <tr class="gam-row">
+              <td class="size-column">4B</td><th class="model-column" scope="row">GAM 4B</th>
+              <td>52.6</td><td>54.7</td>
+              <td><strong>31.5</strong></td><td><strong>26.8</strong></td>
+              <td>40.8</td><td>34.8</td>
+              <td><strong>60.8</strong></td><td><strong>65.9</strong></td>
+              <td>38.7</td><td>33.2</td>
+              <td>44.8</td><td>46.1</td>
+              <td>62.2</td><td>66.6</td>
+              <td><strong>54.0</strong></td><td><strong>58.4</strong></td>
+              <td><strong>43.7</strong></td><td><strong>47.2</strong></td>
+              <td><strong>48.3</strong></td><td><strong>48.4</strong></td>
+              <td class="average">47.8</td><td class="average"><strong>48.2</strong></td>
+            </tr>
+            <tr class="delta-row">
+              <td class="size-column">4B</td><th class="model-column" scope="row">Δ vs. Base</th>
+              <td>-6.3</td><td>-12.2</td>
+              <td>+21.4</td><td>+23.5</td>
+              <td>-0.1</td><td>-4.3</td>
+              <td>+35.1</td><td>+46.1</td>
+              <td>+10.8</td><td>+7.1</td>
+              <td>-5.1</td><td>-6.8</td>
+              <td>-1.3</td><td>-2.3</td>
+              <td>+14.3</td><td>+18.3</td>
+              <td>+8.2</td><td>+11.5</td>
+              <td>+19.0</td><td>+22.8</td>
+              <td class="average">+9.6</td><td class="average">+10.4</td>
+            </tr>
+            <tr>
+              <td class="size-column">2B</td><th class="model-column" scope="row">Marlin-2B</th>
+              <td>20.1</td><td>10.6</td>
+              <td>8.5</td><td>6.6</td>
+              <td>34.3</td><td>25.0</td>
+              <td>15.3</td><td>8.1</td>
+              <td>18.0</td><td>12.7</td>
+              <td>34.6</td><td>35.6</td>
+              <td>44.7</td><td>46.5</td>
+              <td>20.3</td><td>18.7</td>
+              <td>21.0</td><td>19.5</td>
+              <td>16.5</td><td>10.4</td>
+              <td class="average">23.3</td><td class="average">19.4</td>
+            </tr>
+            <tr>
+              <td class="size-column">2B</td><th class="model-column" scope="row">Qwen3-VL-2B</th>
+              <td>31.9</td><td>30.3</td>
+              <td>4.6</td><td>0.9</td>
+              <td>37.4</td><td>29.9</td>
+              <td>25.3</td><td>23.5</td>
+              <td>24.1</td><td>20.9</td>
+              <td>39.2</td><td>39.1</td>
+              <td>54.1</td><td>57.4</td>
+              <td>30.1</td><td>27.6</td>
+              <td>25.9</td><td>24.0</td>
+              <td>26.8</td><td>24.3</td>
+              <td class="average">29.9</td><td class="average">27.8</td>
+            </tr>
+            <tr>
+              <td class="size-column">2B</td><th class="model-column" scope="row">TimeLens2-2B</th>
+              <td>38.7</td><td>38.1</td>
+              <td>8.0</td><td>2.2</td>
+              <td>41.4</td><td>34.8</td>
+              <td>37.8</td><td>32.6</td>
+              <td>35.1</td><td>31.6</td>
+              <td>47.7</td><td>50.2</td>
+              <td>65.6</td><td>71.3</td>
+              <td>37.9</td><td>37.2</td>
+              <td>27.9</td><td>24.9</td>
+              <td>32.9</td><td>29.3</td>
+              <td class="average">37.3</td><td class="average">35.2</td>
+            </tr>
+            <tr>
+              <td class="size-column">2B</td><th class="model-column" scope="row">Qwen3.5-2B Base</th>
+              <td>38.2</td><td>39.7</td>
+              <td>6.4</td><td>2.2</td>
+              <td>38.1</td><td>34.2</td>
+              <td>31.2</td><td>28.7</td>
+              <td>25.4</td><td>23.1</td>
+              <td>36.9</td><td>38.6</td>
+              <td>48.9</td><td>51.9</td>
+              <td>28.5</td><td>26.7</td>
+              <td>28.4</td><td>26.6</td>
+              <td>30.6</td><td>27.1</td>
+              <td class="average">31.3</td><td class="average">29.9</td>
+            </tr>
+            <tr class="gam-row">
+              <td class="size-column">2B</td><th class="model-column" scope="row">GAM 2B</th>
+              <td>51.4</td><td>50.9</td>
+              <td>27.7</td><td>21.3</td>
+              <td>40.9</td><td>33.5</td>
+              <td>59.8</td><td>65.0</td>
+              <td>41.4</td><td>36.2</td>
+              <td>41.2</td><td>41.4</td>
+              <td>60.9</td><td>64.8</td>
+              <td>47.6</td><td>50.5</td>
+              <td>41.2</td><td>44.5</td>
+              <td>46.8</td><td>46.4</td>
+              <td class="average">45.9</td><td class="average">45.5</td>
+            </tr>
+            <tr class="delta-row">
+              <td class="size-column">2B</td><th class="model-column" scope="row">Δ vs. Base</th>
+              <td>+13.3</td><td>+11.3</td>
+              <td>+21.3</td><td>+19.1</td>
+              <td>+2.8</td><td>-0.6</td>
+              <td>+28.5</td><td>+36.3</td>
+              <td>+16.0</td><td>+13.1</td>
+              <td>+4.2</td><td>+2.8</td>
+              <td>+12.0</td><td>+13.0</td>
+              <td>+19.1</td><td>+23.8</td>
+              <td>+12.9</td><td>+17.9</td>
+              <td>+16.2</td><td>+19.4</td>
+              <td class="average">+14.6</td><td class="average">+15.6</td>
+            </tr>
+            <tr>
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Qwen3.5-0.8B SFT</th>
+              <td>50.2</td><td>53.1</td>
+              <td>10.1</td><td>9.4</td>
+              <td>36.8</td><td>28.7</td>
+              <td>46.7</td><td>52.5</td>
+              <td>31.6</td><td>29.9</td>
+              <td>44.7</td><td>46.6</td>
+              <td>63.4</td><td>67.9</td>
+              <td>36.6</td><td>37.3</td>
+              <td>27.6</td><td>26.5</td>
+              <td>40.5</td><td>38.2</td>
+              <td class="average">38.8</td><td class="average">39.0</td>
+            </tr>
+            <tr>
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Qwen3.5-0.8B Base</th>
+              <td>17.8</td><td>16.6</td>
+              <td>2.1</td><td>0.7</td>
+              <td>20.7</td><td>12.2</td>
+              <td>11.7</td><td>13.0</td>
+              <td>13.4</td><td>13.1</td>
+              <td>26.1</td><td>24.4</td>
+              <td>42.2</td><td>44.1</td>
+              <td>13.1</td><td>11.4</td>
+              <td>19.6</td><td>17.8</td>
+              <td>25.9</td><td>22.6</td>
+              <td class="average">19.3</td><td class="average">17.6</td>
+            </tr>
+            <tr class="gam-row">
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">GAM 0.8B</th>
+              <td>51.2</td><td>51.3</td>
+              <td>22.7</td><td>15.8</td>
+              <td>41.6</td><td>33.5</td>
+              <td>60.0</td><td>64.5</td>
+              <td>43.3</td><td>38.7</td>
+              <td>39.3</td><td>38.9</td>
+              <td>60.5</td><td>63.0</td>
+              <td>44.0</td><td>46.2</td>
+              <td>37.8</td><td>40.1</td>
+              <td>43.8</td><td>43.4</td>
+              <td class="average">44.4</td><td class="average">43.5</td>
+            </tr>
+            <tr class="delta-row">
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Δ vs. Base</th>
+              <td>+33.4</td><td>+34.7</td>
+              <td>+20.6</td><td>+15.1</td>
+              <td>+20.9</td><td>+21.3</td>
+              <td>+48.3</td><td>+51.5</td>
+              <td>+29.9</td><td>+25.6</td>
+              <td>+13.3</td><td>+14.5</td>
+              <td>+18.2</td><td>+19.0</td>
+              <td>+30.9</td><td>+34.8</td>
+              <td>+18.2</td><td>+22.3</td>
+              <td>+17.9</td><td>+20.8</td>
+              <td class="average">+25.2</td><td class="average">+25.9</td>
+            </tr>
+            <tr class="gam-row">
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">GAM-High 0.8B</th>
+              <td>56.5</td><td>57.5</td>
+              <td>19.9</td><td>11.2</td>
+              <td>43.6</td><td>37.8</td>
+              <td>60.4</td><td>64.7</td>
+              <td><strong>47.5</strong></td><td><strong>46.0</strong></td>
+              <td>47.8</td><td>50.2</td>
+              <td>64.5</td><td>69.1</td>
+              <td>53.0</td><td>57.0</td>
+              <td>39.3</td><td>41.8</td>
+              <td>46.2</td><td>44.7</td>
+              <td class="average"><strong>47.9</strong></td><td class="average">48.0</td>
+            </tr>
+            <tr class="delta-row">
+              <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Δ vs. Base</th>
+              <td>+38.7</td><td>+40.9</td>
+              <td>+17.9</td><td>+10.5</td>
+              <td>+22.8</td><td>+25.6</td>
+              <td>+48.8</td><td>+51.7</td>
+              <td>+34.1</td><td>+32.9</td>
+              <td>+21.7</td><td>+25.8</td>
+              <td>+22.2</td><td>+25.0</td>
+              <td>+39.9</td><td>+45.6</td>
+              <td>+19.7</td><td>+24.0</td>
+              <td>+20.3</td><td>+22.1</td>
+              <td class="average">+28.6</td><td class="average">+30.4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="findings">
         <article class="finding">
           <h3>GAM outperforms all baselines overall</h3>
           <p>GAM 0.8B reaches <strong>44.4 average mIoU</strong> and 43.5 R1@0.5, compared with 43.5 and 43.5 for Qwen3.6-27B. It improves on TimeLens2-8B by 2.3 mIoU and 2.6 R1@0.5 points.</p>
@@ -157,7 +720,7 @@
       <div class="section-heading">
         <h2 id="efficiency-title">Efficiency Analysis</h2>
       </div>
-      <div class="finding-grid">
+      <div class="findings">
         <article class="finding">
           <h3>Parameter Efficiency</h3>
           <p>GAM and GAM-High are above the VLM baselines’ performance–parameter Pareto frontier for both metrics. GAM 0.8B scores 44.42 mIoU versus 43.50 for Qwen3.6-27B with <strong>about 3% of its parameters</strong>.</p>
@@ -176,40 +739,13 @@
       </div>
 
       <figure class="figure comparison">
-        <a id="chart-link" href="assets/model-size-performance.webp" target="_blank" rel="noopener" aria-label="Open the model-size chart at full size">
+        <div id="chart-preview" class="chart-preview">
           <img id="result-chart" src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Two plots compare mean mIoU and R1 at IoU 0.5 against billions of model parameters.">
-        </a>
+        </div>
+        <figcaption><a id="chart-link" href="assets/model-size-performance.pdf" target="_blank" rel="noopener">Open PDF</a></figcaption>
       </figure>
     </section>
 
-    <section class="section section-tinted" id="case-studies" aria-labelledby="cases-title">
-      <div class="shell">
-        <div class="section-heading">
-          <h2 id="cases-title">Case studies</h2>
-          <p>Predicted intervals on COIN, ProcObject, and OMTG-Bench.</p>
-        </div>
-        <div class="case-grid">
-          <figure class="figure case-figure">
-            <a href="assets/case-coin.webp" target="_blank" rel="noopener" aria-label="Open the COIN example at full size">
-              <img src="assets/case-coin.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the COIN faucet installation example, GAM predicts the annotated interval with 98.0 percent IoU. The three baseline intervals start too late.">
-            </a>
-            <figcaption>GAM locates the faucet installation at <strong>98.0% IoU</strong>.</figcaption>
-          </figure>
-          <figure class="figure case-figure">
-            <a href="assets/case-procobject.webp" target="_blank" rel="noopener" aria-label="Open the ProcObject example at full size">
-              <img src="assets/case-procobject.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the ProcObject example, GAM localizes when a red Joy-Con controller is ready before assembly with 88.6 percent IoU.">
-            </a>
-            <figcaption>GAM finds when the Joy-Con is ready at <strong>88.6% IoU</strong>.</figcaption>
-          </figure>
-          <figure class="figure case-figure">
-            <a href="assets/case-omtg.webp" target="_blank" rel="noopener" aria-label="Open the OMTG-Bench example at full size">
-              <img src="assets/case-omtg.webp" width="1176" height="494" loading="lazy" decoding="async" alt="In the OMTG-Bench example, GAM recovers both studio conversation intervals with 94.3 percent IoU, while the three baselines miss an occurrence.">
-            </a>
-            <figcaption>GAM recovers both studio conversations at <strong>94.3% IoU</strong>.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="shell site-footer">
