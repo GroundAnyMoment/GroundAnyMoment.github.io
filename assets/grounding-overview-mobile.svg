@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1179" width="380" height="1179" role="img" aria-labelledby="title desc">
 <title id="title">GAM video grounding from query to time range</title>
-<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Color-matched arrows connect Start and End to the first match’s two time markers and Membership to the confidence of that match. All returned intervals are shown on the video timeline below. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
+<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Color-matched arrows connect Start and End to the focused match’s two time markers and Membership to that match’s confidence. Two guide lines project its endpoints onto the timeline at the same times. OMTG-Bench alternates between two focuses while both returned intervals stay visible. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
     <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
@@ -23,6 +23,11 @@
   .start-time { fill:#766641; }
   .end-time { fill:#644d80; }
   .decoded-match { fill:#9c88b5; }
+  .match-guide { fill:none; stroke-width:1.15; stroke-dasharray:3 2.5; opacity:.78; }
+  .timeline-tick { fill:none; stroke-width:1.35; }
+  .timeline-label { fill:#5a5063; font-size:9.7px; font-weight:700; }
+  .match-first, .match-second { animation:swap 6.4s step-end infinite; }
+  .match-second { opacity:0; animation-delay:-3.2s; }
   .interval-endpoint { fill:none; stroke-width:2; }
   .confidence-pill { fill:#eef4ef; stroke:#c7d6cb; }
   .confidence-label { fill:#455f50; font-size:11px; font-weight:700; }
@@ -76,7 +81,7 @@
   @keyframes encode-glow { 0%,13%,49%,100% { opacity:.22 } 28% { opacity:1 } }
   @keyframes latent-glow { 0%,17%,45%,100% { opacity:.52; transform:translateY(0) } 28% { opacity:1; transform:translateY(-4px) } }
   @media (prefers-reduced-motion: reduce) {
-    .case, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
+    .case, .match-first, .match-second, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
     .case-b, .signal, .frame-scan { opacity:0 }
   }
 </style>
@@ -173,6 +178,17 @@
 <g transform="translate(26 747)" class="inference-card">
 <rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
+<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
+<text x="14" y="200" class="mono">0 s</text>
+<text x="170" y="200" class="timeline-label" text-anchor="middle">FULL VIDEO TIMELINE</text>
+<text x="314" y="200" class="mono" text-anchor="end">165.8 s</text>
+<rect x="23.59" y="178" width="32.75" height="7" rx="3.5" fill="#bbaece"/>
+<rect x="293.01" y="178" width="13.21" height="7" rx="3.5" fill="#bbaece"/>
+<g class="match-focus match-first">
+<path class="match-guide start-guide" d="M52 109V147C52 160 23.59 162 23.59 178" stroke="#85754d"/>
+<path class="timeline-tick start-tick" d="M23.59 176v11" stroke="#85754d"/>
+<path class="match-guide end-guide" d="M288 109V147C288 160 56.34 162 56.34 178" stroke="#6d5987"/>
+<path class="timeline-tick end-tick" d="M56.34 176v11" stroke="#6d5987"/>
 <text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
 <text x="52" y="78" class="start-time" text-anchor="middle">5.3 s</text>
 <text x="288" y="78" class="end-time" text-anchor="middle">23.4 s</text>
@@ -181,12 +197,23 @@
 <path class="interval-endpoint" d="M288 87v22" stroke="#6d5987"/>
 <rect class="confidence-pill" x="113" y="126" width="114" height="22" rx="6"/>
 <text x="170" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
-<text x="14" y="169" class="tiny-label">FINAL TIME RANGES</text>
-<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
-<text x="14" y="200" class="mono">0 s</text>
-<text x="314" y="200" class="mono" text-anchor="end">165.8 s</text>
-<rect x="23.59" y="178" width="32.75" height="7" rx="3.5" fill="#4b2e83"/>
-<rect x="293.01" y="178" width="13.21" height="7" rx="3.5" fill="#8b76a5"/>
+<rect class="active-range" x="23.59" y="178" width="32.75" height="7" rx="3.5" fill="#4b2e83"/>
+</g>
+<g class="match-focus match-second">
+<path class="match-guide start-guide" d="M52 109V147C52 160 293.01 162 293.01 178" stroke="#85754d"/>
+<path class="timeline-tick start-tick" d="M293.01 176v11" stroke="#85754d"/>
+<path class="match-guide end-guide" d="M288 109V147C288 160 306.22 162 306.22 178" stroke="#6d5987"/>
+<path class="timeline-tick end-tick" d="M306.22 176v11" stroke="#6d5987"/>
+<text x="14" y="51" class="tiny-label">MATCH 2 · SCORED INTERVAL</text>
+<text x="52" y="78" class="start-time" text-anchor="middle">154.2 s</text>
+<text x="288" y="78" class="end-time" text-anchor="middle">161.5 s</text>
+<rect class="decoded-match" x="52" y="94" width="236" height="8" rx="4"/>
+<path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
+<path class="interval-endpoint" d="M288 87v22" stroke="#6d5987"/>
+<rect class="confidence-pill" x="113" y="126" width="114" height="22" rx="6"/>
+<text x="170" y="141" class="confidence-label" text-anchor="middle">Confidence p₂</text>
+<rect class="active-range" x="293.01" y="178" width="13.21" height="7" rx="3.5" fill="#4b2e83"/>
+</g>
 <text x="14" y="216" class="range-summary">5.3–23.4 s  ·  154.2–161.5 s</text>
 <text x="14" y="231" class="score">2 moments · 94.3% IoU</text>
 </g>
@@ -226,6 +253,16 @@
 <g transform="translate(26 747)" class="inference-card">
 <rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
+<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
+<text x="14" y="200" class="mono">0 s</text>
+<text x="170" y="200" class="timeline-label" text-anchor="middle">FULL VIDEO TIMELINE</text>
+<text x="314" y="200" class="mono" text-anchor="end">175.1 s</text>
+<rect x="130.16" y="178" width="41.12" height="7" rx="3.5" fill="#bbaece"/>
+<g class="match-focus">
+<path class="match-guide start-guide" d="M52 109V147C52 160 130.16 162 130.16 178" stroke="#85754d"/>
+<path class="timeline-tick start-tick" d="M130.16 176v11" stroke="#85754d"/>
+<path class="match-guide end-guide" d="M288 109V147C288 160 171.28 162 171.28 178" stroke="#6d5987"/>
+<path class="timeline-tick end-tick" d="M171.28 176v11" stroke="#6d5987"/>
 <text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
 <text x="52" y="78" class="start-time" text-anchor="middle">67.8 s</text>
 <text x="288" y="78" class="end-time" text-anchor="middle">91.8 s</text>
@@ -234,11 +271,8 @@
 <path class="interval-endpoint" d="M288 87v22" stroke="#6d5987"/>
 <rect class="confidence-pill" x="113" y="126" width="114" height="22" rx="6"/>
 <text x="170" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
-<text x="14" y="169" class="tiny-label">FINAL TIME RANGES</text>
-<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
-<text x="14" y="200" class="mono">0 s</text>
-<text x="314" y="200" class="mono" text-anchor="end">175.1 s</text>
-<rect x="130.16" y="178" width="41.12" height="7" rx="3.5" fill="#4b2e83"/>
+<rect class="active-range" x="130.16" y="178" width="41.12" height="7" rx="3.5" fill="#4b2e83"/>
+</g>
 <text x="14" y="216" class="range-summary">67.8–91.8 s</text>
 <text x="14" y="231" class="score">1 moment · 98.0% IoU</text>
 </g>

@@ -167,7 +167,7 @@ h1 span { display: block; }
   margin: 1.55rem auto 0;
 }
 
-.matrix-overview { margin-inline: 0; }
+.matrix-overview { margin: 0; }
 
 .grounding-overview img {
   display: block;
@@ -223,8 +223,9 @@ h1 span { display: block; }
 
 .method-grid {
   display: grid;
-  max-width: 48rem;
-  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: start;
 }
 
 .figure {
@@ -238,6 +239,7 @@ h1 span { display: block; }
 .figure a:focus-visible { outline-offset: -4px; }
 .figure img { width: 100%; height: auto; }
 .method-figure { padding: clamp(.55rem, 1.5vw, 1.15rem); }
+.method-notes { max-width: 48rem; margin-top: 1.25rem; }
 .method-notes div { padding: .85rem 0; border-top: 1px solid var(--line); }
 .method-notes dt { font-size: 1.0625rem; font-weight: 680; }
 .method-notes dd { margin-top: .23rem; color: var(--muted); }
@@ -315,6 +317,10 @@ h1 span { display: block; }
 }
 
 .site-footer span:first-child { color: var(--ink); font-weight: 650; }
+
+@media (max-width: 60rem) {
+  .method-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 56rem) {
   .hero { padding-top: 2.4rem; }

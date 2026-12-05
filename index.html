@@ -6,7 +6,7 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=fc54082a23">
+  <link rel="stylesheet" href="styles.css?v=9e0c12990c">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body id="top">
@@ -58,8 +58,8 @@
 
       <figure class="shell grounding-overview">
         <picture>
-          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=535632d012" width="380" height="1179">
-          <img src="assets/grounding-overview.svg?v=0cb2ffd0ea" width="1120" height="403" alt="Arrows connect Start and End to the start and end time markers of the decoded match and Membership to its confidence. All predicted intervals stay visible on the video timeline as the examples cycle. A branch shows the annotated training targets.">
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=bdfa1b20e1" width="380" height="1179">
+          <img src="assets/grounding-overview.svg?v=b91b00499d" width="1120" height="403" alt="Start and End point to the focused match’s boundaries, and Membership points to its confidence. Two dotted guides connect the decoded times to the same positions on the full-video timeline. The focused OMTG-Bench match switches between the two predictions. A branch shows the training targets.">
         </picture>
         <figcaption>GAM’s video-to-interval pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
       </figure>
@@ -85,19 +85,19 @@
               <img src="assets/framework.webp" width="1600" height="817" loading="lazy" decoding="async" alt="GAM encodes video and text with learnable moment slots, then uses start, end, and membership heads to predict intervals and confidence.">
             </a>
           </figure>
-          <dl class="method-notes">
-            <div><dt>Moment slots</dt><dd>Each slot proposes an interval with start, end, and frame-membership predictions. The model can predict several occurrences in parallel.</dd></div>
-            <div><dt>IoU-aware supervision</dt><dd>Training ties confidence to overlap with the annotated interval. Multi-scale anchors assign slots to events of different durations.</dd></div>
-            <div><dt>Spatial detail</dt><dd>GAM-High pools spatial features after the backbone, so fine-grained evidence can interact with the text query and moment slots before compression.</dd></div>
-          </dl>
+          <figure class="grounding-overview matrix-overview">
+            <picture>
+              <source media="(max-width: 42rem)" srcset="assets/matrix-scoring-mobile.svg?v=bc96bf029a" width="380" height="1060">
+              <img src="assets/matrix-scoring.svg?v=2a70fb371c" width="1120" height="622" loading="lazy" decoding="async" alt="Animated dot product between a slot row and a frame column. Training compares scores with targets, and inference decodes an interval and pools membership scores.">
+            </picture>
+            <figcaption>One slot–frame dot product per score, illustrated with small matrices.</figcaption>
+          </figure>
         </div>
-        <figure class="grounding-overview matrix-overview">
-          <picture>
-            <source media="(max-width: 42rem)" srcset="assets/matrix-scoring-mobile.svg?v=bc96bf029a" width="380" height="1060">
-            <img src="assets/matrix-scoring.svg?v=2a70fb371c" width="1120" height="622" loading="lazy" decoding="async" alt="Animated dot product between a slot row and a frame column. Training compares scores with targets, and inference decodes an interval and pools membership scores.">
-          </picture>
-          <figcaption>One slot–frame dot product per score, illustrated with small matrices.</figcaption>
-        </figure>
+        <dl class="method-notes">
+          <div><dt>Moment slots</dt><dd>Each slot proposes an interval with start, end, and frame-membership predictions. The model can predict several occurrences in parallel.</dd></div>
+          <div><dt>IoU-aware supervision</dt><dd>Training ties confidence to overlap with the annotated interval. Multi-scale anchors assign slots to events of different durations.</dd></div>
+          <div><dt>Spatial detail</dt><dd>GAM-High pools spatial features after the backbone, so fine-grained evidence can interact with the text query and moment slots before compression.</dd></div>
+        </dl>
       </div>
     </section>
 
