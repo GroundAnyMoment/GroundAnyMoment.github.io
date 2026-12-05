@@ -1,7 +1,7 @@
 let pdfModule;
 
 async function renderChartPdf(figure) {
-  const url = figure.querySelector("a").href;
+  const url = new URL(figure.dataset.pdfFigure, document.baseURI).href;
   const preview = figure.querySelector(".chart-preview");
   const image = preview.querySelector("img");
   let loadingTask;

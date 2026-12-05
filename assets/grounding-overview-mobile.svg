@@ -1,51 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1004" width="380" height="1004" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 897" width="380" height="897" role="img" aria-labelledby="title desc">
 <title id="title">How GAM grounds moments in a video</title>
 <desc id="desc">Video frames are encoded by a vision transformer and pooled. Vision tokens, language tokens, and learnable moment slots are jointly contextualized in a pretrained VLM. Start and end heads determine intervals. The membership head supplies in-span evidence for confidence. The animation alternates OMTG-Bench and COIN.</desc>
 <defs>
-  <linearGradient id="surface" x2="100%" y2="100%">
-    <stop stop-color="#161a34"/><stop offset="1" stop-color="#1c2540"/>
-  </linearGradient>
-  <radialGradient id="halo">
-    <stop stop-color="#6951cf" stop-opacity=".38"/><stop offset="1" stop-color="#6951cf" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="card" x2="0" y2="100%">
-    <stop stop-color="#242d4b"/><stop offset="1" stop-color="#1a223a"/>
-  </linearGradient>
-  <linearGradient id="model" x2="100%" y2="100%">
-    <stop stop-color="#4b367c"/><stop offset="1" stop-color="#2b3158"/>
-  </linearGradient>
-  <linearGradient id="range-fill"><stop stop-color="#85c7b1"/><stop offset="1" stop-color="#caf196"/></linearGradient>
-  <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
-    <circle cx="2" cy="2" r=".75" fill="#acb7ff" opacity=".16"/>
-  </pattern>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-    <path d="M1 1 7 4 1 7" fill="none" stroke="#b1aef0" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
 </defs>
 <style>
-  text { font: 500 14px system-ui, sans-serif; fill: #f2f4ff; }
-  .stage-label { font-size: 12px; font-weight: 750; letter-spacing: .55px; fill: #cdcaff; }
-  .tiny-label, .dataset { font-size: 11px; font-weight: 700; fill: #d6d9f2; }
+  text { font: 500 14px system-ui, sans-serif; fill: #242123; }
+  .stage-label { font-size: 12px; font-weight: 750; letter-spacing: .55px; fill: #4b2e83; }
+  .tiny-label, .dataset { font-size: 11px; font-weight: 700; fill: #5a5063; }
   .dataset { font-size: 11px; }
-  .mono { font: 500 11px ui-monospace, monospace; fill: #c6cde6; }
+  .mono { font: 500 11px ui-monospace, monospace; fill: #5e5661; }
   .query-text { font-size: 13px; }
   .tile-title, .token-title { font-size: 12px; font-weight: 700; }
   .token-title { font-size: 11px; }
-  .tile-caption { font-size: 10px; fill: #c5cee9; }
-  .small { font-size: 11px; fill: #cbd2ec; }
+  .tile-caption { font-size: 10px; fill: #5e5861; }
+  .small { font-size: 11px; fill: #514660; }
   .model-name { font-size: 17px; font-weight: 740; }
-  .range-time { font: 650 13px ui-monospace, monospace; fill: #e8f9df; }
-  .score { font-size: 12px; font-weight: 700; fill: #cceca8; }
-  .training-label { font-size: 12px; font-weight: 650; fill: #dbe3fb; }
-  .card { fill: url(#card); stroke: #485578; }
-  .tile { fill: #232d49; stroke: #4c5879; }
-  .match-tile { fill: #243d48; stroke: #5a827b; }
-  .training-strip { fill: #252840; stroke: #454969; }
-  .rule { stroke: #4d5776; }
-  .wire { fill: none; stroke: #827ead; stroke-width: 1.4; }
-  .model-frame { fill: url(#model); stroke: #937be0; }
-  .model-outline { fill: none; stroke: #d5b7ff; stroke-width: 1.5; opacity: .25; animation: encode-glow 6.4s ease-in-out infinite; }
-  .latent { fill: #bfacf6; opacity: .5; animation: latent-glow 6.4s ease-in-out infinite; }
+  .range-time { font: 650 13px ui-monospace, monospace; fill: #4b2e83; }
+  .score { font-size: 12px; font-weight: 700; fill: #4b2e83; }
+  .card { fill: #ffffff; stroke: #d4cbd9; }
+  .tile { fill: #f8f6fa; stroke: #d8cfdf; }
+  .match-tile { fill: #f3eef7; stroke: #d9cde3; }
+  .rule { stroke: #e2dce6; }
+  .wire { fill: none; stroke: #8e8199; stroke-width: 1.4; }
+  .model-frame { fill: #eee8f5; stroke: #9a88ae; }
+  .model-outline { fill: none; stroke: #7b5ba0; stroke-width: 1.5; opacity: .25; animation: encode-glow 6.4s ease-in-out infinite; }
+  .latent { fill: #8771a1; opacity: .5; animation: latent-glow 6.4s ease-in-out infinite; }
   .latent-1 { animation-delay: .13s; }
   .latent-2 { animation-delay: .26s; }
   .token-light { animation: token-glow 6.4s ease-in-out infinite; }
@@ -53,7 +35,7 @@
   .head-light { animation: light-glow 6.4s ease-in-out infinite; }
   .light-1 { animation-delay: .16s; }
   .light-2 { animation-delay: .32s; }
-  .signal { fill: none; stroke: var(--pulse-ink, #ccbcff); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 18 82; opacity: 0; }
+  .signal { fill: none; stroke: var(--pulse-ink, #4b2e83); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 18 82; opacity: 0; }
   .input-packet { animation: input-flow 6.4s ease-in-out infinite; }
   .encode-packet { animation: encode-flow 6.4s ease-in-out infinite; }
   .head-packet { animation: head-flow 6.4s ease-in-out infinite; }
@@ -64,7 +46,7 @@
   .prediction { animation: reveal 12.8s ease-out infinite; }
   .range-fill { transform-box: fill-box; transform-origin: left center; animation: grow 12.8s ease-out infinite; }
   .case-b .prediction, .case-b .range-fill { animation-delay: -6.4s; }
-  .boundary-pin { fill: none; stroke: #e2f4ba; stroke-width: 1; }
+  .boundary-pin { fill: none; stroke: #85754d; stroke-width: 1; }
   @keyframes swap { 0%,47% { opacity:1 } 50%,97% { opacity:0 } 100% { opacity:1 } }
   @keyframes reveal { 0%,14% { opacity:0; transform:translateY(5px) } 24%,47% { opacity:1; transform:translateY(0) } 50%,100% { opacity:0; transform:translateY(5px) } }
   @keyframes grow { 0%,16% { transform:scaleX(.025) } 24%,100% { transform:scaleX(1) } }
@@ -76,7 +58,7 @@
   @keyframes token-glow { 0%,6%,36%,100% { opacity:.56 } 21% { opacity:1 } }
   @keyframes encode-glow { 0%,13%,49%,100% { opacity:.22 } 28% { opacity:1 } }
   @keyframes latent-glow { 0%,17%,45%,100% { opacity:.52; transform:translateY(0) } 28% { opacity:1; transform:translateY(-4px) } }
-  @keyframes head-glow { 0%,21%,53%,100% { stroke:#4c5879 } 37% { stroke:var(--head-ink) } }
+  @keyframes head-glow { 0%,21%,53%,100% { stroke:#d8cfdf } 37% { stroke:var(--head-ink) } }
   @keyframes light-glow { 0%,25%,55%,100% { opacity:.45 } 39% { opacity:1 } }
   @media (prefers-reduced-motion: reduce) {
     .case, .prediction, .range-fill, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-tile, .head-light { animation:none }
@@ -85,46 +67,44 @@
     .range-fill { transform:none }
   }
 </style>
-<rect x=".5" y=".5" width="379" height="1003" rx="20" fill="url(#surface)" stroke="#3a4165"/>
-<ellipse cx="190" cy="391.56" rx="186.2" ry="491.96" fill="url(#halo)"/>
-<rect x="1" y="1" width="378" height="1002" rx="20" fill="url(#dots)"/>
+<rect x=".5" y=".5" width="379" height="896" rx="11" fill="#f7f4ee" stroke="#d2c9b8"/>
 <path class="wire" d="M139 218v12q0 6 8 6h25q7 0 7 7" marker-end="url(#arrow)"/>
-<path class="signal input-packet" d="M139 218v12q0 6 8 6h25q7 0 7 7" pathLength="100" style="--pulse-ink:#bcb0fd"/>
+<path class="signal input-packet" d="M139 218v12q0 6 8 6h25q7 0 7 7" pathLength="100" style="--pulse-ink:#694a8e"/>
 <path class="wire" d="M242 218v12q0 6-8 6h-24q-7 0-7 7" marker-end="url(#arrow)"/>
-<path class="signal input-packet" d="M242 218v12q0 6-8 6h-24q-7 0-7 7" pathLength="100" style="--pulse-ink:#f1cc84"/>
+<path class="signal input-packet" d="M242 218v12q0 6-8 6h-24q-7 0-7 7" pathLength="100" style="--pulse-ink:#85754d"/>
 <path class="wire" d="M120 480v24" marker-end="url(#arrow)"/>
-<path class="signal head-packet" d="M120 480v24" pathLength="100" style="--pulse-ink:#96c9ff"/>
+<path class="signal head-packet" d="M120 480v24" pathLength="100" style="--pulse-ink:#6d5987"/>
 <path class="wire" d="M190 480v24" marker-end="url(#arrow)"/>
-<path class="signal head-packet" d="M190 480v24" pathLength="100" style="--pulse-ink:#c7a5ff"/>
+<path class="signal head-packet" d="M190 480v24" pathLength="100" style="--pulse-ink:#886997"/>
 <path class="wire" d="M260 480v24" marker-end="url(#arrow)"/>
-<path class="signal head-packet" d="M260 480v24" pathLength="100" style="--pulse-ink:#a9e3b9"/>
+<path class="signal head-packet" d="M260 480v24" pathLength="100" style="--pulse-ink:#587364"/>
 <path class="wire" d="M127 620v24" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M127 620v24" pathLength="100" style="--pulse-ink:#96c9ff"/>
+<path class="signal output-packet" d="M127 620v24" pathLength="100" style="--pulse-ink:#6d5987"/>
 <path class="wire" d="M190 620v24" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M190 620v24" pathLength="100" style="--pulse-ink:#c7a5ff"/>
+<path class="signal output-packet" d="M190 620v24" pathLength="100" style="--pulse-ink:#886997"/>
 <path class="wire" d="M253 620v24" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M253 620v24" pathLength="100" style="--pulse-ink:#a9e3b9"/>
+<path class="signal output-packet" d="M253 620v24" pathLength="100" style="--pulse-ink:#587364"/>
 <g transform="translate(26 245)">
 <rect class="card" width="328" height="235" rx="15"/>
 <text x="14" y="29" class="stage-label">GAM · JOINT CONTEXTUALIZATION</text>
 <rect class="tile" x="14" y="52" width="132" height="46" rx="7"/>
-<rect class="token-light" x="22" y="63" width="6" height="24" rx="3" fill="#bcb0fd"/>
+<rect class="token-light" x="22" y="63" width="6" height="24" rx="3" fill="#694a8e"/>
 <text x="35" y="71" class="token-title">Vision tokens</text>
 <text x="35" y="87" class="tile-caption">ViT + spatial pooling</text>
 <path class="wire" d="M147 75 H159"/>
-<path class="signal encode-packet" d="M147 75 H159" pathLength="100" style="--pulse-ink:#bcb0fd"/>
+<path class="signal encode-packet" d="M147 75 H159" pathLength="100" style="--pulse-ink:#694a8e"/>
 <rect class="tile" x="14" y="109" width="132" height="46" rx="7"/>
-<rect class="token-light" x="22" y="120" width="6" height="24" rx="3" fill="#f1cc84"/>
+<rect class="token-light" x="22" y="120" width="6" height="24" rx="3" fill="#85754d"/>
 <text x="35" y="128" class="token-title">Language tokens</text>
 <text x="35" y="144" class="tile-caption">Text embeddings</text>
 <path class="wire" d="M147 132 H159"/>
-<path class="signal encode-packet" d="M147 132 H159" pathLength="100" style="--pulse-ink:#f1cc84"/>
+<path class="signal encode-packet" d="M147 132 H159" pathLength="100" style="--pulse-ink:#85754d"/>
 <rect class="tile" x="14" y="166" width="132" height="46" rx="7"/>
-<rect class="token-light" x="22" y="177" width="6" height="24" rx="3" fill="#afe0bb"/>
+<rect class="token-light" x="22" y="177" width="6" height="24" rx="3" fill="#587364"/>
 <text x="35" y="185" class="token-title">Moment slots</text>
 <text x="35" y="201" class="tile-caption">Learned embeddings</text>
 <path class="wire" d="M147 189 H159"/>
-<path class="signal encode-packet" d="M147 189 H159" pathLength="100" style="--pulse-ink:#afe0bb"/>
+<path class="signal encode-packet" d="M147 189 H159" pathLength="100" style="--pulse-ink:#587364"/>
 <rect class="model-frame" x="161" y="51" width="152" height="163" rx="12"/>
 <rect class="model-outline" x="162" y="52" width="150" height="161" rx="11"/>
 <rect class="latent latent-0" x="219" y="75" width="10" height="10" rx="2"/>
@@ -138,16 +118,16 @@
 <g transform="translate(26 506)">
 <rect class="card" width="328" height="114" rx="15"/>
 <text x="14" y="29" class="stage-label">TEMPORAL HEADS</text>
-<rect class="tile head-tile" x="14" y="47" width="94" height="50" rx="8" style="--head-ink:#96c9ff"/>
-<rect class="head-light light-0" x="22" y="56" width="5" height="28" rx="2.5" fill="#96c9ff"/>
+<rect class="tile head-tile" x="14" y="47" width="94" height="50" rx="8" style="--head-ink:#6d5987"/>
+<rect class="head-light light-0" x="22" y="56" width="5" height="28" rx="2.5" fill="#6d5987"/>
 <text x="33" y="66" class="token-title">Start</text>
 <text x="33" y="83" class="tile-caption">Boundary</text>
-<rect class="tile head-tile" x="114" y="47" width="94" height="50" rx="8" style="--head-ink:#c7a5ff"/>
-<rect class="head-light light-1" x="122" y="56" width="5" height="28" rx="2.5" fill="#c7a5ff"/>
+<rect class="tile head-tile" x="114" y="47" width="94" height="50" rx="8" style="--head-ink:#886997"/>
+<rect class="head-light light-1" x="122" y="56" width="5" height="28" rx="2.5" fill="#886997"/>
 <text x="133" y="66" class="token-title">End</text>
 <text x="133" y="83" class="tile-caption">Boundary</text>
-<rect class="tile head-tile" x="214" y="47" width="94" height="50" rx="8" style="--head-ink:#a9e3b9"/>
-<rect class="head-light light-2" x="222" y="56" width="5" height="28" rx="2.5" fill="#a9e3b9"/>
+<rect class="tile head-tile" x="214" y="47" width="94" height="50" rx="8" style="--head-ink:#587364"/>
+<rect class="head-light light-2" x="222" y="56" width="5" height="28" rx="2.5" fill="#587364"/>
 <text x="233" y="66" class="token-title">Membership</text>
 <text x="233" y="83" class="tile-caption">Frame evidence</text>
 </g>
@@ -175,16 +155,16 @@
 <rect class="card" width="328" height="230" rx="15"/>
 <text x="14" y="29" class="stage-label">SCORED INTERVALS</text>
 <text x="14" y="55" class="tiny-label">VIDEO TIMELINE</text>
-<rect x="14" y="68" width="300" height="8" rx="4" fill="#46516e"/>
+<rect x="14" y="68" width="300" height="8" rx="4" fill="#e3dce8"/>
 <text x="14" y="97" class="mono">0 s</text>
 <text x="314" y="97" class="mono" text-anchor="end">165.8 s</text>
 <g class="prediction">
-<rect class="range-fill" x="23.59" y="68" width="32.75" height="8" rx="4" fill="url(#range-fill)"/>
+<rect class="range-fill" x="23.59" y="68" width="32.75" height="8" rx="4" fill="#4b2e83"/>
 <path class="boundary-pin" d="M23.59 64v16 M56.34 64v16"/>
 <rect class="match-tile" x="14" y="110" width="300" height="26" rx="6"/>
 <text x="24" y="128" class="mono">MATCH 1</text>
 <text x="304" y="128" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
-<rect class="range-fill" x="293.01" y="68" width="13.21" height="8" rx="4" fill="url(#range-fill)"/>
+<rect class="range-fill" x="293.01" y="68" width="13.21" height="8" rx="4" fill="#4b2e83"/>
 <path class="boundary-pin" d="M293.01 64v16 M306.22 64v16"/>
 <rect class="match-tile" x="14" y="143" width="300" height="26" rx="6"/>
 <text x="24" y="161" class="mono">MATCH 2</text>
@@ -217,11 +197,11 @@
 <rect class="card" width="328" height="230" rx="15"/>
 <text x="14" y="29" class="stage-label">SCORED INTERVALS</text>
 <text x="14" y="55" class="tiny-label">VIDEO TIMELINE</text>
-<rect x="14" y="68" width="300" height="8" rx="4" fill="#46516e"/>
+<rect x="14" y="68" width="300" height="8" rx="4" fill="#e3dce8"/>
 <text x="14" y="97" class="mono">0 s</text>
 <text x="314" y="97" class="mono" text-anchor="end">175.1 s</text>
 <g class="prediction">
-<rect class="range-fill" x="130.16" y="68" width="41.12" height="8" rx="4" fill="url(#range-fill)"/>
+<rect class="range-fill" x="130.16" y="68" width="41.12" height="8" rx="4" fill="#4b2e83"/>
 <path class="boundary-pin" d="M130.16 64v16 M171.28 64v16"/>
 <rect class="match-tile" x="14" y="110" width="300" height="26" rx="6"/>
 <text x="24" y="128" class="mono">MATCH 1</text>
@@ -230,12 +210,5 @@
 </g>
 <text x="14" y="214" class="small">Confidence from in-span membership</text>
 </g>
-</g>
-<g transform="translate(26 898)">
-<rect width="328" height="86" rx="12" class="training-strip"/>
-<text x="14" y="23" class="stage-label">TRAINING SUPERVISION</text>
-<text x="14" y="47" class="training-label">Boundary</text>
-<text x="110" y="47" class="training-label">Frame membership</text>
-<text x="14" y="69" class="training-label">IoU-aware presence</text>
 </g>
 </svg>
