@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ground Any Moment in four short posts, from moment slots to accurate video grounding with a 0.8B model.">
+  <meta name="description" content="A video model can recognize an action. How can it find the start and end of every occurrence? Ground Any Moment predicts those intervals directly.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Now You See It, Now you Ground It: Temporal Grounding with Vision-Language Models</title>
-  <link rel="stylesheet" href="styles.css?v=8354e34b3c">
+  <link rel="stylesheet" href="styles.css?v=c5d324193a">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body class="blog-page" id="top">
@@ -31,38 +31,39 @@
         <p class="blog-affiliation">University of Washington</p>
       </header>
 
-      <p class="thread-brief"><strong>TL;DR.</strong> Ground Any Moment (GAM) predicts when an event happens in a video, including when it happens more than once. GAM 0.8B reaches <strong>44.4 average mIoU</strong> across nine benchmarks using <strong>8.7% of the inference FLOPs</strong> of Qwen3.6-27B.</p>
-
-      <p class="thread-hook">A model can tell you that someone is tightening screws in a video. Can it tell you when <em>each</em> screw was tightened?</p>
+      <div class="blog-lead">
+        <p>A video assistant can watch a furniture assembly tutorial and tell you that the person is tightening screws. If you’re following along, you might ask it to take you straight to <em>each</em> tightening step. Now it needs the start and end of every occurrence, even when the steps look nearly identical. Finding those intervals from a natural-language request is temporal video grounding.</p>
+        <p>Pretrained vision–language models (VLMs) can connect a question to what happens on screen. Today's VLM-based grounders usually answer with timestamps written as text. Dedicated grounders can predict intervals directly, typically from separately extracted video and text features. <strong>Can a pretrained VLM use what it understands about the video and query together to find and score each interval directly?</strong></p>
+      </div>
 
       <section class="thread-post" id="method" aria-labelledby="method-title">
-        <h2 id="method-title"><span class="thread-number">1/4</span> Give each candidate moment a slot</h2>
-        <p>GAM puts learnable moment slots alongside the video and query tokens inside a pretrained VLM. Each slot proposes an occurrence. Start and end scores choose its boundaries, and membership scores within the span give it a confidence. All slots make their predictions in parallel.</p>
-        <p>On OMTG-Bench, jointly encoding the slots improves mIoU by <strong>7.16 points after one epoch</strong> over adding them after the backbone, with the same temporal heads and training data.</p>
+        <h2 id="method-title"><span class="thread-number">1/4</span> Find each occurrence inside the VLM</h2>
+        <p>Ground Any Moment (GAM) adds learnable tokens called <em>moment slots</em>. Each slot sees the video and query as the VLM encodes them together and can pick up evidence for a different occurrence. The start, end, and membership heads make their predictions in parallel. Start and end scores set the boundaries, and membership scores inside the span give it a confidence.</p>
+        <p>Does it matter where we add the slots? On OMTG-Bench, adding them inside the VLM improves mIoU by <strong>7.16 points after one epoch</strong> over adding them after the backbone, with the same heads and training data.</p>
         <figure class="blog-figure">
           <picture>
             <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=497b8b2e49" width="380" height="1011">
             <img src="assets/grounding-overview.svg?v=66c3049fb3" width="1120" height="288" alt="GAM returns two separated time spans for a studio conversation query and one span for a faucet installation query.">
           </picture>
-          <figcaption>One match for the faucet installation, two for the studio conversation. Both are precomputed GAM predictions.</figcaption>
+          <figcaption>GAM returns one interval for the faucet installation and two separate intervals for the repeated studio conversation.</figcaption>
         </figure>
       </section>
 
       <section class="thread-post" id="confidence" aria-labelledby="confidence-title">
-        <h2 id="confidence-title"><span class="thread-number">2/4</span> Give precise intervals higher confidence</h2>
-        <p>Two slots can find the same event with different boundaries. During training, GAM gives higher confidence targets to intervals with more overlap with the annotation. Multi-scale anchors help assign slots to events of different durations.</p>
-        <p>In the confidence-target ablation, switching from binary targets to IoU-aware targets raises average mIoU from <strong>34.19 to 43.25</strong>.</p>
+        <h2 id="confidence-title"><span class="thread-number">2/4</span> Which interval should we trust?</h2>
+        <p>Two slots can both find a tightening step, but one might include the time spent reaching for the next screw. During training, more overlap with the labeled span earns a higher confidence target.</p>
+        <p>Giving all positive matches the same target yields 34.19 average mIoU on four datasets. Using overlap-aware targets raises that to <strong>43.25</strong>.</p>
       </section>
 
       <section class="thread-post" id="resolution" aria-labelledby="resolution-title">
-        <h2 id="resolution-title"><span class="thread-number">3/4</span> Keep spatial detail through the backbone</h2>
-        <p>GAM pools spatial tokens before joint video–language encoding. GAM-High pools afterward, so the query and slots can use fine-grained visual cues during encoding.</p>
+        <h2 id="resolution-title"><span class="thread-number">3/4</span> Keep the visual cues that mark a boundary</h2>
+        <p>Knowing when tightening stops can depend on a small cue, such as the screwdriver lifting off the screw. Pooling features within each frame before the VLM saves compute. GAM-High delays that pooling until after the backbone, so the query and slots can use those details during encoding.</p>
         <p>GAM-High 0.8B reaches <strong>47.9 average mIoU</strong>, on par with GAM 4B at <strong>47.8</strong>. It improves both metrics over standard GAM 0.8B in nine of ten settings.</p>
       </section>
 
       <section class="thread-post" id="results" aria-labelledby="results-title">
-        <h2 id="results-title"><span class="thread-number">4/4</span> 0.8B parameters, 44.4 average mIoU</h2>
-        <p>GAM 0.8B beats Qwen3.6-27B on average mIoU with about <strong>3% of its parameters</strong> and <strong>57.41 TFLOPs per query</strong>. It also beats a same-data Qwen3.5-0.8B model fine-tuned to generate timestamps.</p>
+        <h2 id="results-title"><span class="thread-number">4/4</span> How far can a 0.8B model go?</h2>
+        <p>We fine-tuned a Qwen3.5-0.8B model on the same data to write timestamps. Across nine benchmarks, it reaches 38.8 average mIoU. GAM 0.8B reaches <strong>44.4</strong>, also edging ahead of Qwen3.6-27B at 43.5 while using about <strong>3% of its parameters</strong> and <strong>8.7% of its inference FLOPs</strong> (57.41 TFLOPs per query).</p>
         <table class="blog-results">
           <caption>Average grounding scores (%)</caption>
           <thead>
