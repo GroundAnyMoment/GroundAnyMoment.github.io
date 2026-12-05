@@ -1,0 +1,700 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 622" width="1120" height="622" role="img" aria-labelledby="title desc">
+<title id="title">Matrix scoring for GAM training and inference</title>
+<desc id="desc">Each temporal head takes the scaled dot product of a projected, normalized moment-slot row and a frame column. Training compares the same score rows with ground-truth targets and calibrates the presence confidence with temporal IoU. Inference selects valid start and end positions and averages membership evidence within that interval.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1 7 4 1 7" fill="none" stroke="#8a789d" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+.cursor-1 { animation: cursor-1 16s linear infinite; }
+.computed-1 { animation: fill-1 16s linear infinite; }
+@keyframes cursor-1 { 0%,3.43% { opacity:0 } 3.50%,7.48% { opacity:1 } 7.55%,100% { opacity:0 } }
+@keyframes fill-1 { 0%,6.55% { opacity:.15 } 7.50%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-2 { animation: cursor-2 16s linear infinite; }
+.computed-2 { animation: fill-2 16s linear infinite; }
+@keyframes cursor-2 { 0%,7.48% { opacity:0 } 7.55%,11.53% { opacity:1 } 11.60%,100% { opacity:0 } }
+@keyframes fill-2 { 0%,10.60% { opacity:.15 } 11.55%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-3 { animation: cursor-3 16s linear infinite; }
+.computed-3 { animation: fill-3 16s linear infinite; }
+@keyframes cursor-3 { 0%,11.53% { opacity:0 } 11.60%,15.58% { opacity:1 } 15.65%,100% { opacity:0 } }
+@keyframes fill-3 { 0%,14.65% { opacity:.15 } 15.60%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-4 { animation: cursor-4 16s linear infinite; }
+.computed-4 { animation: fill-4 16s linear infinite; }
+@keyframes cursor-4 { 0%,15.58% { opacity:0 } 15.65%,19.63% { opacity:1 } 19.70%,100% { opacity:0 } }
+@keyframes fill-4 { 0%,18.70% { opacity:.15 } 19.65%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-5 { animation: cursor-5 16s linear infinite; }
+.computed-5 { animation: fill-5 16s linear infinite; }
+@keyframes cursor-5 { 0%,19.63% { opacity:0 } 19.70%,23.68% { opacity:1 } 23.75%,100% { opacity:0 } }
+@keyframes fill-5 { 0%,22.75% { opacity:.15 } 23.70%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-6 { animation: cursor-6 16s linear infinite; }
+.computed-6 { animation: fill-6 16s linear infinite; }
+@keyframes cursor-6 { 0%,23.68% { opacity:0 } 23.75%,27.73% { opacity:1 } 27.80%,100% { opacity:0 } }
+@keyframes fill-6 { 0%,26.80% { opacity:.15 } 27.75%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-7 { animation: cursor-7 16s linear infinite; }
+.computed-7 { animation: fill-7 16s linear infinite; }
+@keyframes cursor-7 { 0%,27.73% { opacity:0 } 27.80%,31.78% { opacity:1 } 31.85%,100% { opacity:0 } }
+@keyframes fill-7 { 0%,30.85% { opacity:.15 } 31.80%,95% { opacity:1 } 100% { opacity:.15 } }
+.cursor-8 { animation: cursor-8 16s linear infinite; }
+.computed-8 { animation: fill-8 16s linear infinite; }
+@keyframes cursor-8 { 0%,31.78% { opacity:0 } 31.85%,35.83% { opacity:1 } 35.90%,100% { opacity:0 } }
+@keyframes fill-8 { 0%,34.90% { opacity:.15 } 35.85%,95% { opacity:1 } 100% { opacity:.15 } }
+
+text { fill:#242123; font:500 14px Georgia,serif }
+.card { fill:#fff; stroke:#d4cbd9 }
+.section-title { fill:#38274f; font:650 20px Georgia,serif }
+.body, .muted, .small, .matrix-title, .matrix-value, .row-name, .row-value, .axis, .math-note { font-family:system-ui,sans-serif }
+.body { font-size:13px }
+.muted, .small { font-size:11px; fill:#605768 }
+.matrix-title { fill:#4b2e83; font-size:12px; font-weight:650 }
+.matrix-value { font-size:10px; font-variant-numeric:tabular-nums }
+.row-name { font-size:11px; font-weight:650 }
+.row-value, .axis { font-size:10px; font-variant-numeric:tabular-nums }
+.axis { fill:#6b6272 }
+.formula { fill:#4b2e83; font:600 20px Georgia,serif }
+.formula-small { fill:#4b2e83; font:600 15px Georgia,serif }
+.math-mark { fill:#776587; font-size:27px }
+.math-note { font-size:10px; fill:#675c70 }
+.live-calculation { font:600 11px ui-monospace,monospace; fill:#4b2e83 }
+.grid { stroke:#ddd6e1; stroke-width:.7 }
+.cursor, .train-focus, .infer-focus { opacity:0 }
+.train-focus, .infer-focus { stroke-width:1.7 }
+.quality-focus { opacity:0; animation: train-quality 16s ease infinite }
+.train-0 { animation: train-start 16s ease infinite }
+.train-1 { animation: train-end 16s ease infinite }
+.train-2 { animation: train-member 16s ease infinite }
+.infer-0 { animation: infer-start 16s ease infinite }
+.infer-1 { animation: infer-end 16s ease infinite }
+.infer-2 { animation: infer-member 16s ease infinite }
+.chosen-span { transform-box:fill-box; transform-origin:left center; animation: decode 16s ease infinite }
+.flow { fill:none; stroke:#a391b2; stroke-width:1.4; }
+.flow-pulse { fill:none; stroke-width:2.3; stroke-linecap:round; stroke-dasharray:16 84; opacity:0 }
+.training-flow { stroke:#85754d; animation: to-training 16s ease infinite }
+.inference-flow { stroke:#4b2e83; animation: to-inference 16s ease infinite }
+@keyframes to-training { 0%,34% { opacity:0; stroke-dashoffset:90 } 36% { opacity:1 } 43% { opacity:1; stroke-dashoffset:0 } 46%,100% { opacity:0 } }
+@keyframes to-inference { 0%,54% { opacity:0; stroke-dashoffset:90 } 56% { opacity:1 } 63% { opacity:1; stroke-dashoffset:0 } 66%,100% { opacity:0 } }
+@keyframes train-start { 0%,40%,100% { opacity:0 } 44%,56% { opacity:1 } 65% { opacity:0 } }
+@keyframes train-end { 0%,43%,100% { opacity:0 } 47%,59% { opacity:1 } 65% { opacity:0 } }
+@keyframes train-member { 0%,46%,100% { opacity:0 } 50%,62% { opacity:1 } 66% { opacity:0 } }
+@keyframes train-quality { 0%,54%,100% { opacity:0 } 57%,62% { opacity:1 } 66% { opacity:0 } }
+@keyframes infer-start { 0%,60% { opacity:0 } 64%,95% { opacity:1 } 100% { opacity:0 } }
+@keyframes infer-end { 0%,63% { opacity:0 } 67%,95% { opacity:1 } 100% { opacity:0 } }
+@keyframes infer-member { 0%,68% { opacity:0 } 72%,95% { opacity:1 } 100% { opacity:0 } }
+@keyframes decode { 0%,67% { opacity:.18; transform:scaleX(.02) } 76%,95% { opacity:1; transform:scaleX(1) } 100% { opacity:.18; transform:scaleX(.02) } }
+@media (prefers-reduced-motion: reduce) {
+  .cursor, .computed, .flow-pulse, .train-focus, .infer-focus, .chosen-span, .quality-focus { animation:none }
+  .computed, .chosen-span, .infer-focus { opacity:1 }
+  .cursor-3 { opacity:1 }
+}
+
+
+</style>
+<rect x=".5" y=".5" width="1119" height="621" fill="#f7f4ee" stroke="#d2c9b8" rx="11"/>
+<path class="flow" d="M560 272v9H286v21" marker-end="url(#arrow)"/>
+<path class="flow-pulse training-flow" pathLength="100" d="M560 272v9H286v21"/>
+<path class="flow" d="M560 272v9H834v21" marker-end="url(#arrow)"/>
+<path class="flow-pulse inference-flow" pathLength="100" d="M560 272v9H834v21"/>
+<g transform="translate(24 20)">
+<rect class="card" width="1072" height="252" rx="12"/>
+<text x="17" y="31" class="section-title">One matrix product per head</text>
+<text x="17" y="55" class="body">The VLM encodes video, text, and moment slots. Each head projects and ℓ₂-normalizes both inputs.</text>
+<text x="1054" y="32" class="formula" text-anchor="end">Zₐ = γₐ Ĥₐ F̂ₐ<tspan dy="-7" font-size="12">T</tspan></text>
+<text x="28" y="93" class="matrix-title">Slot rows Ĥ  ·  K × d</text>
+<text x="258" y="93" class="matrix-title">Frame columns F̂ᵀ  ·  d × T</text>
+<text x="690" y="93" class="matrix-title">Membership logits M  ·  K × T</text>
+<text x="190" y="167" class="math-mark" text-anchor="middle">×</text>
+<text x="591" y="167" class="math-mark" text-anchor="middle">=</text>
+<g>
+<rect class="grid" x="28" y="119" width="30" height="30" fill="white"/>
+<rect x="29" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="43" y="137.6" class="matrix-value" text-anchor="middle">1</text>
+</g>
+<g>
+<rect class="grid" x="58" y="119" width="30" height="30" fill="white"/>
+<rect x="59" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="73" y="137.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="88" y="119" width="30" height="30" fill="white"/>
+<rect x="89" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="103" y="137.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="28" y="149" width="30" height="30" fill="#ede5f4"/>
+<rect x="29" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="43" y="167.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="58" y="149" width="30" height="30" fill="#ede5f4"/>
+<rect x="59" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="73" y="167.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="88" y="149" width="30" height="30" fill="#ede5f4"/>
+<rect x="89" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="103" y="167.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="28" y="179" width="30" height="30" fill="white"/>
+<rect x="29" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="43" y="197.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="58" y="179" width="30" height="30" fill="white"/>
+<rect x="59" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="73" y="197.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="88" y="179" width="30" height="30" fill="white"/>
+<rect x="89" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="103" y="197.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="258" y="119" width="30" height="30" fill="white"/>
+<rect x="259" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="273" y="137.6" class="matrix-value" text-anchor="middle">−.6</text>
+</g>
+<g>
+<rect class="grid" x="288" y="119" width="30" height="30" fill="white"/>
+<rect x="289" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="303" y="137.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="318" y="119" width="30" height="30" fill="white"/>
+<rect x="319" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="333" y="137.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="348" y="119" width="30" height="30" fill="white"/>
+<rect x="349" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="363" y="137.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="378" y="119" width="30" height="30" fill="white"/>
+<rect x="379" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="393" y="137.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="408" y="119" width="30" height="30" fill="white"/>
+<rect x="409" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="423" y="137.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="438" y="119" width="30" height="30" fill="white"/>
+<rect x="439" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="453" y="137.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="468" y="119" width="30" height="30" fill="white"/>
+<rect x="469" y="120" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="483" y="137.6" class="matrix-value" text-anchor="middle">−.8</text>
+</g>
+<g>
+<rect class="grid" x="258" y="149" width="30" height="30" fill="white"/>
+<rect x="259" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="273" y="167.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="288" y="149" width="30" height="30" fill="white"/>
+<rect x="289" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="303" y="167.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="318" y="149" width="30" height="30" fill="white"/>
+<rect x="319" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="333" y="167.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="348" y="149" width="30" height="30" fill="white"/>
+<rect x="349" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="363" y="167.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="378" y="149" width="30" height="30" fill="white"/>
+<rect x="379" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="393" y="167.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="408" y="149" width="30" height="30" fill="white"/>
+<rect x="409" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="423" y="167.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="438" y="149" width="30" height="30" fill="white"/>
+<rect x="439" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="453" y="167.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="468" y="149" width="30" height="30" fill="white"/>
+<rect x="469" y="150" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="483" y="167.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="258" y="179" width="30" height="30" fill="white"/>
+<rect x="259" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="273" y="197.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="288" y="179" width="30" height="30" fill="white"/>
+<rect x="289" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="303" y="197.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="318" y="179" width="30" height="30" fill="white"/>
+<rect x="319" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="333" y="197.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="348" y="179" width="30" height="30" fill="white"/>
+<rect x="349" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="363" y="197.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="378" y="179" width="30" height="30" fill="white"/>
+<rect x="379" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="393" y="197.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="408" y="179" width="30" height="30" fill="white"/>
+<rect x="409" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="423" y="197.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="438" y="179" width="30" height="30" fill="white"/>
+<rect x="439" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="453" y="197.6" class="matrix-value" text-anchor="middle">.8</text>
+</g>
+<g>
+<rect class="grid" x="468" y="179" width="30" height="30" fill="white"/>
+<rect x="469" y="180" width="28" height="28" fill="#587364" opacity="0.00"/>
+<text x="483" y="197.6" class="matrix-value" text-anchor="middle">.6</text>
+</g>
+<g>
+<rect class="grid" x="690" y="119" width="30" height="30" fill="white"/>
+<rect x="691" y="120" width="28" height="28" fill="#587364" opacity="0.06"/>
+<text x="705" y="137.6" class="matrix-value" text-anchor="middle">−2.4</text>
+</g>
+<g>
+<rect class="grid" x="720" y="119" width="30" height="30" fill="white"/>
+<rect x="721" y="120" width="28" height="28" fill="#587364" opacity="0.06"/>
+<text x="735" y="137.6" class="matrix-value" text-anchor="middle">0</text>
+</g>
+<g>
+<rect class="grid" x="750" y="119" width="30" height="30" fill="white"/>
+<rect x="751" y="120" width="28" height="28" fill="#587364" opacity="0.22"/>
+<text x="765" y="137.6" class="matrix-value" text-anchor="middle">3.2</text>
+</g>
+<g>
+<rect class="grid" x="780" y="119" width="30" height="30" fill="white"/>
+<rect x="781" y="120" width="28" height="28" fill="#587364" opacity="0.18"/>
+<text x="795" y="137.6" class="matrix-value" text-anchor="middle">2.4</text>
+</g>
+<g>
+<rect class="grid" x="810" y="119" width="30" height="30" fill="white"/>
+<rect x="811" y="120" width="28" height="28" fill="#587364" opacity="0.18"/>
+<text x="825" y="137.6" class="matrix-value" text-anchor="middle">2.4</text>
+</g>
+<g>
+<rect class="grid" x="840" y="119" width="30" height="30" fill="white"/>
+<rect x="841" y="120" width="28" height="28" fill="#587364" opacity="0.22"/>
+<text x="855" y="137.6" class="matrix-value" text-anchor="middle">3.2</text>
+</g>
+<g>
+<rect class="grid" x="870" y="119" width="30" height="30" fill="white"/>
+<rect x="871" y="120" width="28" height="28" fill="#587364" opacity="0.18"/>
+<text x="885" y="137.6" class="matrix-value" text-anchor="middle">2.4</text>
+</g>
+<g>
+<rect class="grid" x="900" y="119" width="30" height="30" fill="white"/>
+<rect x="901" y="120" width="28" height="28" fill="#587364" opacity="0.06"/>
+<text x="915" y="137.6" class="matrix-value" text-anchor="middle">−3.2</text>
+</g>
+<g class="computed computed-1">
+<rect class="grid" x="690" y="149" width="30" height="30" fill="white"/>
+<rect x="691" y="150" width="28" height="28" fill="#587364" opacity="0.06"/>
+<text x="705" y="167.6" class="matrix-value" text-anchor="middle">−1.44</text>
+</g>
+<g class="computed computed-2">
+<rect class="grid" x="720" y="149" width="30" height="30" fill="white"/>
+<rect x="721" y="150" width="28" height="28" fill="#587364" opacity="0.16"/>
+<text x="735" y="167.6" class="matrix-value" text-anchor="middle">1.92</text>
+</g>
+<g class="computed computed-3">
+<rect class="grid" x="750" y="149" width="30" height="30" fill="white"/>
+<rect x="751" y="150" width="28" height="28" fill="#587364" opacity="0.25"/>
+<text x="765" y="167.6" class="matrix-value" text-anchor="middle">3.84</text>
+</g>
+<g class="computed computed-4">
+<rect class="grid" x="780" y="149" width="30" height="30" fill="white"/>
+<rect x="781" y="150" width="28" height="28" fill="#587364" opacity="0.26"/>
+<text x="795" y="167.6" class="matrix-value" text-anchor="middle">4</text>
+</g>
+<g class="computed computed-5">
+<rect class="grid" x="810" y="149" width="30" height="30" fill="white"/>
+<rect x="811" y="150" width="28" height="28" fill="#587364" opacity="0.26"/>
+<text x="825" y="167.6" class="matrix-value" text-anchor="middle">4</text>
+</g>
+<g class="computed computed-6">
+<rect class="grid" x="840" y="149" width="30" height="30" fill="white"/>
+<rect x="841" y="150" width="28" height="28" fill="#587364" opacity="0.25"/>
+<text x="855" y="167.6" class="matrix-value" text-anchor="middle">3.84</text>
+</g>
+<g class="computed computed-7">
+<rect class="grid" x="870" y="149" width="30" height="30" fill="white"/>
+<rect x="871" y="150" width="28" height="28" fill="#587364" opacity="0.13"/>
+<text x="885" y="167.6" class="matrix-value" text-anchor="middle">1.44</text>
+</g>
+<g class="computed computed-8">
+<rect class="grid" x="900" y="149" width="30" height="30" fill="white"/>
+<rect x="901" y="150" width="28" height="28" fill="#587364" opacity="0.06"/>
+<text x="915" y="167.6" class="matrix-value" text-anchor="middle">−1.92</text>
+</g>
+<g>
+<rect class="grid" x="690" y="179" width="30" height="30" fill="white"/>
+<rect x="691" y="180" width="28" height="28" fill="#587364" opacity="0.16"/>
+<text x="705" y="197.6" class="matrix-value" text-anchor="middle">1.92</text>
+</g>
+<g>
+<rect class="grid" x="720" y="179" width="30" height="30" fill="white"/>
+<rect x="721" y="180" width="28" height="28" fill="#587364" opacity="0.25"/>
+<text x="735" y="197.6" class="matrix-value" text-anchor="middle">3.84</text>
+</g>
+<g>
+<rect class="grid" x="750" y="179" width="30" height="30" fill="white"/>
+<rect x="751" y="180" width="28" height="28" fill="#587364" opacity="0.16"/>
+<text x="765" y="197.6" class="matrix-value" text-anchor="middle">1.92</text>
+</g>
+<g>
+<rect class="grid" x="780" y="179" width="30" height="30" fill="white"/>
+<rect x="781" y="180" width="28" height="28" fill="#587364" opacity="0.19"/>
+<text x="795" y="197.6" class="matrix-value" text-anchor="middle">2.56</text>
+</g>
+<g>
+<rect class="grid" x="810" y="179" width="30" height="30" fill="white"/>
+<rect x="811" y="180" width="28" height="28" fill="#587364" opacity="0.19"/>
+<text x="825" y="197.6" class="matrix-value" text-anchor="middle">2.56</text>
+</g>
+<g>
+<rect class="grid" x="840" y="179" width="30" height="30" fill="white"/>
+<rect x="841" y="180" width="28" height="28" fill="#587364" opacity="0.16"/>
+<text x="855" y="197.6" class="matrix-value" text-anchor="middle">1.92</text>
+</g>
+<g>
+<rect class="grid" x="870" y="179" width="30" height="30" fill="white"/>
+<rect x="871" y="180" width="28" height="28" fill="#587364" opacity="0.16"/>
+<text x="885" y="197.6" class="matrix-value" text-anchor="middle">1.92</text>
+</g>
+<g>
+<rect class="grid" x="900" y="179" width="30" height="30" fill="white"/>
+<rect x="901" y="180" width="28" height="28" fill="#587364" opacity="0.13"/>
+<text x="915" y="197.6" class="matrix-value" text-anchor="middle">1.44</text>
+</g>
+<rect x="28" y="149" width="90" height="30" fill="none" stroke="#4b2e83" stroke-width="1.8" rx="2"/>
+<text x="17" y="236" class="math-note">Illustrative values · one slot–frame dot product per output cell</text>
+<g class="cursor cursor-1">
+<rect x="258" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="690" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,1] = 4 × (−.36 + 0 + 0) = −1.44</text>
+</g>
+<g class="cursor cursor-2">
+<rect x="288" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="720" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,2] = 4 × (0 + .48 + 0) = 1.92</text>
+</g>
+<g class="cursor cursor-3">
+<rect x="318" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="750" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,3] = 4 × (.48 + .48 + 0) = 3.84</text>
+</g>
+<g class="cursor cursor-4">
+<rect x="348" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="780" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,4] = 4 × (.36 + .64 + 0) = 4</text>
+</g>
+<g class="cursor cursor-5">
+<rect x="378" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="810" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,5] = 4 × (.36 + .64 + 0) = 4</text>
+</g>
+<g class="cursor cursor-6">
+<rect x="408" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="840" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,6] = 4 × (.48 + .48 + 0) = 3.84</text>
+</g>
+<g class="cursor cursor-7">
+<rect x="438" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="870" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,7] = 4 × (.36 + 0 + 0) = 1.44</text>
+</g>
+<g class="cursor cursor-8">
+<rect x="468" y="119" width="30" height="90" fill="none" stroke="#85754d" stroke-width="1.8" rx="2"/>
+<rect x="900" y="149" width="30" height="30" fill="none" stroke="#587364" stroke-width="1.8" rx="2"/>
+<text x="650" y="236" class="live-calculation">M[2,8] = 4 × (−.48 + 0 + 0) = −1.92</text>
+</g>
+</g>
+<g transform="translate(24 304)">
+<rect class="card" width="524" height="298" rx="12"/>
+<text x="17" y="31" class="section-title">Training</text>
+<text x="17" y="53" class="body">Match the slot to ground truth and apply BCE.</text>
+<text x="17" y="71" class="muted">Positive slot k = 2  ·  Ground truth [3, 6]</text>
+<text x="144.5" y="88" class="axis" text-anchor="middle">1</text>
+<text x="191.5" y="88" class="axis" text-anchor="middle">2</text>
+<text x="238.5" y="88" class="axis" text-anchor="middle">3</text>
+<text x="285.5" y="88" class="axis" text-anchor="middle">4</text>
+<text x="332.5" y="88" class="axis" text-anchor="middle">5</text>
+<text x="379.5" y="88" class="axis" text-anchor="middle">6</text>
+<text x="426.5" y="88" class="axis" text-anchor="middle">7</text>
+<text x="473.5" y="88" class="axis" text-anchor="middle">8</text>
+<text x="17" y="107" class="row-name">Start S</text>
+<text x="17" y="125" class="muted">BCE target</text>
+<rect class="grid" x="121" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="96" width="45" height="14" fill="#85754d" opacity="0.08"/>
+<text x="144.5" y="106.4" class="row-value" text-anchor="middle">−2.4</text>
+<rect class="grid" x="168" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="96" width="45" height="14" fill="#85754d" opacity="0.33"/>
+<text x="191.5" y="106.4" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="215" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="96" width="45" height="14" fill="#85754d" opacity="0.27"/>
+<text x="238.5" y="106.4" class="row-value" text-anchor="middle">3</text>
+<rect class="grid" x="262" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="96" width="45" height="14" fill="#85754d" opacity="0.18"/>
+<text x="285.5" y="106.4" class="row-value" text-anchor="middle">1.6</text>
+<rect class="grid" x="309" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="96" width="45" height="14" fill="#85754d" opacity="0.12"/>
+<text x="332.5" y="106.4" class="row-value" text-anchor="middle">.6</text>
+<rect class="grid" x="356" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="96" width="45" height="14" fill="#85754d" opacity="0.08"/>
+<text x="379.5" y="106.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="403" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="96" width="45" height="14" fill="#85754d" opacity="0.08"/>
+<text x="426.5" y="106.4" class="row-value" text-anchor="middle">−1.52</text>
+<rect class="grid" x="450" y="95" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="96" width="45" height="14" fill="#85754d" opacity="0.08"/>
+<text x="473.5" y="106.4" class="row-value" text-anchor="middle">−2.64</text>
+<rect class="grid" x="121" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="144.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="168" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="191.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="215" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="114" width="45" height="14" fill="#85754d" opacity="0.29"/>
+<text x="238.5" y="124.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="262" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="285.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="309" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="332.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="356" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="379.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="403" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="426.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="450" y="113" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="114" width="45" height="14" fill="#85754d" opacity="0.00"/>
+<text x="473.5" y="124.4" class="row-value" text-anchor="middle">0</text>
+<rect class="train-focus train-0" x="121" y="113" width="376" height="16" fill="none" stroke="#85754d" rx="2"/>
+<text x="17" y="150" class="row-name">End E</text>
+<text x="17" y="168" class="muted">BCE target</text>
+<rect class="grid" x="121" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="139" width="45" height="14" fill="#4b2e83" opacity="0.08"/>
+<text x="144.5" y="149.4" class="row-value" text-anchor="middle">−3</text>
+<rect class="grid" x="168" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="139" width="45" height="14" fill="#4b2e83" opacity="0.08"/>
+<text x="191.5" y="149.4" class="row-value" text-anchor="middle">−2.16</text>
+<rect class="grid" x="215" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="139" width="45" height="14" fill="#4b2e83" opacity="0.08"/>
+<text x="238.5" y="149.4" class="row-value" text-anchor="middle">−1.44</text>
+<rect class="grid" x="262" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="139" width="45" height="14" fill="#4b2e83" opacity="0.08"/>
+<text x="285.5" y="149.4" class="row-value" text-anchor="middle">−.48</text>
+<rect class="grid" x="309" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="139" width="45" height="14" fill="#4b2e83" opacity="0.13"/>
+<text x="332.5" y="149.4" class="row-value" text-anchor="middle">.8</text>
+<rect class="grid" x="356" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="139" width="45" height="14" fill="#4b2e83" opacity="0.26"/>
+<text x="379.5" y="149.4" class="row-value" text-anchor="middle">2.88</text>
+<rect class="grid" x="403" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="139" width="45" height="14" fill="#4b2e83" opacity="0.33"/>
+<text x="426.5" y="149.4" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="450" y="138" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="139" width="45" height="14" fill="#4b2e83" opacity="0.20"/>
+<text x="473.5" y="149.4" class="row-value" text-anchor="middle">1.84</text>
+<rect class="grid" x="121" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="144.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="168" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="191.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="215" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="238.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="262" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="285.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="309" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="332.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="356" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="157" width="45" height="14" fill="#4b2e83" opacity="0.29"/>
+<text x="379.5" y="167.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="403" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="426.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="450" y="156" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="157" width="45" height="14" fill="#4b2e83" opacity="0.00"/>
+<text x="473.5" y="167.4" class="row-value" text-anchor="middle">0</text>
+<rect class="train-focus train-1" x="121" y="156" width="376" height="16" fill="none" stroke="#4b2e83" rx="2"/>
+<text x="17" y="193" class="row-name">Membership M</text>
+<text x="17" y="211" class="muted">BCE target</text>
+<rect class="grid" x="121" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="182" width="45" height="14" fill="#587364" opacity="0.08"/>
+<text x="144.5" y="192.4" class="row-value" text-anchor="middle">−1.44</text>
+<rect class="grid" x="168" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="182" width="45" height="14" fill="#587364" opacity="0.20"/>
+<text x="191.5" y="192.4" class="row-value" text-anchor="middle">1.92</text>
+<rect class="grid" x="215" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="182" width="45" height="14" fill="#587364" opacity="0.32"/>
+<text x="238.5" y="192.4" class="row-value" text-anchor="middle">3.84</text>
+<rect class="grid" x="262" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="182" width="45" height="14" fill="#587364" opacity="0.33"/>
+<text x="285.5" y="192.4" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="309" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="182" width="45" height="14" fill="#587364" opacity="0.33"/>
+<text x="332.5" y="192.4" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="356" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="182" width="45" height="14" fill="#587364" opacity="0.32"/>
+<text x="379.5" y="192.4" class="row-value" text-anchor="middle">3.84</text>
+<rect class="grid" x="403" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="182" width="45" height="14" fill="#587364" opacity="0.17"/>
+<text x="426.5" y="192.4" class="row-value" text-anchor="middle">1.44</text>
+<rect class="grid" x="450" y="181" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="182" width="45" height="14" fill="#587364" opacity="0.08"/>
+<text x="473.5" y="192.4" class="row-value" text-anchor="middle">−1.92</text>
+<rect class="grid" x="121" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="122" y="200" width="45" height="14" fill="#587364" opacity="0.00"/>
+<text x="144.5" y="210.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="168" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="169" y="200" width="45" height="14" fill="#587364" opacity="0.00"/>
+<text x="191.5" y="210.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="215" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="216" y="200" width="45" height="14" fill="#587364" opacity="0.29"/>
+<text x="238.5" y="210.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="262" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="263" y="200" width="45" height="14" fill="#587364" opacity="0.29"/>
+<text x="285.5" y="210.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="309" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="310" y="200" width="45" height="14" fill="#587364" opacity="0.29"/>
+<text x="332.5" y="210.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="356" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="357" y="200" width="45" height="14" fill="#587364" opacity="0.29"/>
+<text x="379.5" y="210.4" class="row-value" text-anchor="middle">1</text>
+<rect class="grid" x="403" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="404" y="200" width="45" height="14" fill="#587364" opacity="0.00"/>
+<text x="426.5" y="210.4" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="450" y="199" width="47" height="16" rx="1" fill="white"/>
+<rect x="451" y="200" width="45" height="14" fill="#587364" opacity="0.00"/>
+<text x="473.5" y="210.4" class="row-value" text-anchor="middle">0</text>
+<rect class="train-focus train-2" x="121" y="199" width="376" height="16" fill="none" stroke="#587364" rx="2"/>
+<rect class="quality-focus" x="12" y="225" width="314" height="65" rx="5" fill="#f3ecdf"/>
+<text x="17" y="242" class="body">Predicted [2, 7] vs. GT [3, 6]  ·  IoU = 4/6</text>
+<text x="17" y="261" class="formula-small">q = 0.25 + 0.75 × IoU = 0.75</text>
+<text x="17" y="281" class="muted">Presence QFL compares confidence p₂ with target q.</text>
+</g>
+<g transform="translate(572 304)">
+<rect class="card" width="524" height="298" rx="12"/>
+<text x="17" y="31" class="section-title">Inference</text>
+<text x="17" y="53" class="body">Choose the valid endpoints that maximize S + E.</text>
+<text x="17" y="71" class="muted">Slot k = 2  ·  Start, end, and membership logits</text>
+<text x="144.5" y="88" class="axis" text-anchor="middle">1</text>
+<text x="191.5" y="88" class="axis" text-anchor="middle">2</text>
+<text x="238.5" y="88" class="axis" text-anchor="middle">3</text>
+<text x="285.5" y="88" class="axis" text-anchor="middle">4</text>
+<text x="332.5" y="88" class="axis" text-anchor="middle">5</text>
+<text x="379.5" y="88" class="axis" text-anchor="middle">6</text>
+<text x="426.5" y="88" class="axis" text-anchor="middle">7</text>
+<text x="473.5" y="88" class="axis" text-anchor="middle">8</text>
+<text x="17" y="108" class="row-name">Start S</text>
+<rect class="grid" x="121" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="122" y="96" width="45" height="17" fill="#85754d" opacity="0.08"/>
+<text x="144.5" y="107.9" class="row-value" text-anchor="middle">−2.4</text>
+<rect class="grid" x="168" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="169" y="96" width="45" height="17" fill="#85754d" opacity="0.33"/>
+<text x="191.5" y="107.9" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="215" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="216" y="96" width="45" height="17" fill="#85754d" opacity="0.27"/>
+<text x="238.5" y="107.9" class="row-value" text-anchor="middle">3</text>
+<rect class="grid" x="262" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="263" y="96" width="45" height="17" fill="#85754d" opacity="0.18"/>
+<text x="285.5" y="107.9" class="row-value" text-anchor="middle">1.6</text>
+<rect class="grid" x="309" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="310" y="96" width="45" height="17" fill="#85754d" opacity="0.12"/>
+<text x="332.5" y="107.9" class="row-value" text-anchor="middle">.6</text>
+<rect class="grid" x="356" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="357" y="96" width="45" height="17" fill="#85754d" opacity="0.08"/>
+<text x="379.5" y="107.9" class="row-value" text-anchor="middle">0</text>
+<rect class="grid" x="403" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="404" y="96" width="45" height="17" fill="#85754d" opacity="0.08"/>
+<text x="426.5" y="107.9" class="row-value" text-anchor="middle">−1.52</text>
+<rect class="grid" x="450" y="95" width="47" height="19" rx="1" fill="white"/>
+<rect x="451" y="96" width="45" height="17" fill="#85754d" opacity="0.08"/>
+<text x="473.5" y="107.9" class="row-value" text-anchor="middle">−2.64</text>
+<rect class="infer-focus infer-0" x="168" y="95" width="47" height="19" fill="none" stroke="#85754d" rx="3"/>
+<text x="17" y="139" class="row-name">End E</text>
+<rect class="grid" x="121" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="122" y="127" width="45" height="17" fill="#4b2e83" opacity="0.08"/>
+<text x="144.5" y="138.9" class="row-value" text-anchor="middle">−3</text>
+<rect class="grid" x="168" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="169" y="127" width="45" height="17" fill="#4b2e83" opacity="0.08"/>
+<text x="191.5" y="138.9" class="row-value" text-anchor="middle">−2.16</text>
+<rect class="grid" x="215" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="216" y="127" width="45" height="17" fill="#4b2e83" opacity="0.08"/>
+<text x="238.5" y="138.9" class="row-value" text-anchor="middle">−1.44</text>
+<rect class="grid" x="262" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="263" y="127" width="45" height="17" fill="#4b2e83" opacity="0.08"/>
+<text x="285.5" y="138.9" class="row-value" text-anchor="middle">−.48</text>
+<rect class="grid" x="309" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="310" y="127" width="45" height="17" fill="#4b2e83" opacity="0.13"/>
+<text x="332.5" y="138.9" class="row-value" text-anchor="middle">.8</text>
+<rect class="grid" x="356" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="357" y="127" width="45" height="17" fill="#4b2e83" opacity="0.26"/>
+<text x="379.5" y="138.9" class="row-value" text-anchor="middle">2.88</text>
+<rect class="grid" x="403" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="404" y="127" width="45" height="17" fill="#4b2e83" opacity="0.33"/>
+<text x="426.5" y="138.9" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="450" y="126" width="47" height="19" rx="1" fill="white"/>
+<rect x="451" y="127" width="45" height="17" fill="#4b2e83" opacity="0.20"/>
+<text x="473.5" y="138.9" class="row-value" text-anchor="middle">1.84</text>
+<rect class="infer-focus infer-1" x="403" y="126" width="47" height="19" fill="none" stroke="#4b2e83" rx="3"/>
+<text x="17" y="170" class="row-name">Membership M</text>
+<rect class="grid" x="121" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="122" y="158" width="45" height="17" fill="#587364" opacity="0.08"/>
+<text x="144.5" y="169.9" class="row-value" text-anchor="middle">−1.44</text>
+<rect class="grid" x="168" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="169" y="158" width="45" height="17" fill="#587364" opacity="0.20"/>
+<text x="191.5" y="169.9" class="row-value" text-anchor="middle">1.92</text>
+<rect class="grid" x="215" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="216" y="158" width="45" height="17" fill="#587364" opacity="0.32"/>
+<text x="238.5" y="169.9" class="row-value" text-anchor="middle">3.84</text>
+<rect class="grid" x="262" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="263" y="158" width="45" height="17" fill="#587364" opacity="0.33"/>
+<text x="285.5" y="169.9" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="309" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="310" y="158" width="45" height="17" fill="#587364" opacity="0.33"/>
+<text x="332.5" y="169.9" class="row-value" text-anchor="middle">4</text>
+<rect class="grid" x="356" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="357" y="158" width="45" height="17" fill="#587364" opacity="0.32"/>
+<text x="379.5" y="169.9" class="row-value" text-anchor="middle">3.84</text>
+<rect class="grid" x="403" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="404" y="158" width="45" height="17" fill="#587364" opacity="0.17"/>
+<text x="426.5" y="169.9" class="row-value" text-anchor="middle">1.44</text>
+<rect class="grid" x="450" y="157" width="47" height="19" rx="1" fill="white"/>
+<rect x="451" y="158" width="45" height="17" fill="#587364" opacity="0.08"/>
+<text x="473.5" y="169.9" class="row-value" text-anchor="middle">−1.92</text>
+<rect class="infer-focus infer-2" x="168" y="157" width="282" height="19" fill="none" stroke="#587364" rx="3"/>
+<text x="17" y="209" class="row-name">Decoded span</text>
+<rect x="121" y="199" width="376" height="12" rx="5" fill="#ede7f0"/>
+<rect class="chosen-span" x="168" y="199" width="282" height="12" rx="5" fill="#4b2e83"/>
+<text x="17" y="242" class="body">Average M over frames 2–7  ·  3.17</text>
+<text x="17" y="261" class="formula-small">p₂ = σ(α · 3.17 + c)</text>
+<text x="17" y="281" class="muted">Output for slot 2  ·  interval [2, 7] and confidence p₂</text>
+</g>
+</svg>

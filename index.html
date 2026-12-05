@@ -58,10 +58,10 @@
 
       <figure class="shell grounding-overview">
         <picture>
-          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=ecc0bec4d7" width="380" height="1335">
-          <img src="assets/grounding-overview.svg?v=4827835267" width="1120" height="781" alt="Animated matrix product of projected moment slots and video frames. Training compares the logits with ground-truth targets. Inference decodes start and end frames and pools membership scores within the interval.">
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=37a01047c8" width="380" height="1148">
+          <img src="assets/grounding-overview.svg?v=538f083ce2" width="1120" height="403" alt="Video frames and a text query flow through the GAM backbone and temporal heads. Inference highlights the predicted time ranges, and the training branch shows the annotated intervals used to build supervision targets.">
         </picture>
-        <figcaption>GAM’s slot-to-frame scoring in training and inference, illustrated with small matrices and two video examples.</figcaption>
+        <figcaption>GAM’s video-to-interval pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
       </figure>
     </section>
 
@@ -91,6 +91,13 @@
             <div><dt>Spatial detail</dt><dd>GAM-High pools spatial features after the backbone, so fine-grained evidence can interact with the text query and moment slots before compression.</dd></div>
           </dl>
         </div>
+        <figure class="grounding-overview matrix-overview">
+          <picture>
+            <source media="(max-width: 42rem)" srcset="assets/matrix-scoring-mobile.svg?v=bc96bf029a" width="380" height="1060">
+            <img src="assets/matrix-scoring.svg?v=2a70fb371c" width="1120" height="622" loading="lazy" decoding="async" alt="Animated dot product between a slot row and a frame column. Training compares scores with targets, and inference decodes an interval and pools membership scores.">
+          </picture>
+          <figcaption>One slot–frame dot product per score, illustrated with small matrices.</figcaption>
+        </figure>
       </div>
     </section>
 
