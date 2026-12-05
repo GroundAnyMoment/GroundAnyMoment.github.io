@@ -359,6 +359,56 @@ h1 span { display: block; }
 
 .site-footer span:first-child { color: var(--ink); font-weight: 650; }
 
+.blog-main {
+  max-width: 64rem;
+  padding-block: clamp(2.6rem, 6vw, 5.5rem);
+}
+
+.blog-article { font-size: 1.0625rem; line-height: 1.65; }
+.blog-article a { color: var(--accent); text-underline-offset: .17em; }
+.blog-header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--gold); }
+.blog-header h1 { max-width: 54rem; font-size: clamp(2.2rem, 5.4vw, 4.25rem); text-wrap: pretty; }
+.blog-deck { margin-top: .8rem; color: var(--muted); font-size: clamp(1.12rem, 2vw, 1.32rem); line-height: 1.45; }
+.blog-byline { margin-top: 1rem; font-size: .98rem; font-weight: 650; }
+.blog-affiliation { color: var(--muted); font-size: .9375rem; }
+.blog-article :where(p, ol) { max-width: 49rem; }
+
+.blog-summary {
+  margin-top: 1.55rem;
+  padding: .9rem 1.05rem;
+  border-left: 3px solid var(--gold);
+  background: var(--paper);
+}
+
+.blog-article section { margin-top: clamp(2rem, 5vw, 3.75rem); }
+.blog-article h2, .blog-article h3 { font-family: var(--serif); font-weight: 650; line-height: 1.2; }
+.blog-article h2 { margin: 0 0 .8rem; font-size: clamp(1.65rem, 3.1vw, 2.3rem); }
+.blog-article h3 { margin: 1.7rem 0 .55rem; font-size: clamp(1.23rem, 2vw, 1.5rem); }
+.blog-article section p + p { margin-top: .8rem; }
+.blog-article ol { margin-block: .85rem 0; padding-left: 1.35rem; }
+.blog-article li + li { margin-top: .6rem; }
+.blog-ref { margin-inline-start: .2em; font-size: .75em; line-height: 0; }
+.blog-references { font-size: .9375rem; }
+
+.blog-figure { margin-block: 1.15rem 1.45rem; }
+.blog-figure img { width: 100%; height: auto; border-radius: .3rem; }
+.blog-figure figcaption { margin-top: .5rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+
+.blog-results {
+  width: min(100%, 48rem);
+  margin-block: 1.05rem;
+  border-collapse: collapse;
+  font-size: .9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-results caption { margin-bottom: .45rem; color: var(--muted); text-align: start; }
+.blog-results th, .blog-results td { padding: .45rem .65rem; border-block-end: 1px solid var(--line); text-align: end; }
+.blog-results th:first-child { width: 54%; text-align: start; overflow-wrap: anywhere; }
+.blog-results tbody th { font-weight: 550; }
+.blog-results thead { background: var(--paper); }
+.blog-results .gam-result { background: var(--accent-tint); }
+
 @media (min-width: 75rem) {
   .hero-details {
     display: grid;
@@ -646,7 +696,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <a aria-disabled="true" data-resource="arxiv">arXiv</a>
             <a aria-disabled="true" data-resource="github">GitHub</a>
             <a aria-disabled="true" data-resource="huggingface">Hugging Face</a>
-            <a aria-disabled="true" data-resource="blog">Blog</a>
+            <a href="GAM-blog.html" data-resource="blog">Blog</a>
           </div>
 
           <p class="hero-contact" id="contact">For questions or feedback about GAM, email Zhengyu Hu (<a href="mailto:zhu7@uw.edu">zhu7@uw.edu</a>) or Jieyu Zhang (<a href="mailto:jieyuz2@cs.washington.edu">jieyuz2@cs.washington.edu</a>).</p>

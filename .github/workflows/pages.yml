@@ -31,7 +31,7 @@ jobs:
       - name: Prepare the static files
         run: |
           mkdir -p "$RUNNER_TEMP/gam-site"
-          cp index.html GAM-homepage.html main.js styles.css "$RUNNER_TEMP/gam-site/"
+          cp index.html blog.html GAM-homepage.html GAM-blog.html main.js styles.css "$RUNNER_TEMP/gam-site/"
           cp -R assets "$RUNNER_TEMP/gam-site/"
 
       - name: Upload the site
