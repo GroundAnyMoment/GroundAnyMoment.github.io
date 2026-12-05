@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1179" width="380" height="1179" role="img" aria-labelledby="title desc">
 <title id="title">GAM video grounding from query to time range</title>
-<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Together, [s, e] and p form a scored interval. Confidence helps select which intervals are returned. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
+<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Color-matched arrows connect Start and End to the first match’s two time markers and Membership to the confidence of that match. All returned intervals are shown on the video timeline below. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
     <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-</defs>
+<marker id="arrow-start" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 6 3.5 1 6" fill="none" stroke="#85754d" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-end" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 6 3.5 1 6" fill="none" stroke="#6d5987" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="arrow-membership" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1 6 3.5 1 6" fill="none" stroke="#587364" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <style>
   text { font: 500 14px system-ui, sans-serif; fill: #242123; }
   .stage-label { font-size: 12px; font-weight: 750; letter-spacing: .55px; fill: #4b2e83; }
@@ -18,11 +18,18 @@
   .tile-caption { font-size: 10px; fill: #5e5861; }
   .small { font-size: 11px; fill: #514660; }
   .model-name { font-size: 17px; font-weight: 740; }
-  .range-time { font: 650 13px ui-monospace, monospace; fill: #4b2e83; }
+  .range-summary { font: 600 11px ui-monospace, monospace; fill:#4b2e83; }
+  .start-time, .end-time { font:650 12px ui-monospace, monospace; }
+  .start-time { fill:#766641; }
+  .end-time { fill:#644d80; }
+  .decoded-match { fill:#9c88b5; }
+  .interval-endpoint { fill:none; stroke-width:2; }
+  .confidence-pill { fill:#eef4ef; stroke:#c7d6cb; }
+  .confidence-label { fill:#455f50; font-size:11px; font-weight:700; }
+  .head-connection { fill:none; stroke-width:1.4; stroke-linecap:round; }
   .score { font-size: 12px; font-weight: 700; fill: #4b2e83; }
   .card { fill: #ffffff; stroke: #d4cbd9; }
   .tile { fill: #f8f6fa; stroke: #d8cfdf; }
-  .match-tile { fill: #f3eef7; stroke: #d9cde3; }
   .rule { stroke: #e2dce6; }
   .wire { fill: none; stroke: #8e8199; stroke-width: 1.4; }
   .model-frame { fill: #eee8f5; stroke: #9a88ae; }
@@ -34,8 +41,6 @@
   .head-panel { fill:#fbfafc; stroke:#e3dce7; }
   .head-name { font-size:11px; font-weight:700; fill:var(--head-color); }
   .head-role { font-size:10px; fill:#514660; }
-  .interval-key { fill:#f3eef7; stroke:#e3dce7; }
-  .interval-combine { font-size:12px; font-weight:700; fill:#4b2e83; }
   .head-fill { fill:var(--head-color); opacity:.15; animation: head-emphasis 6.4s ease-in-out infinite; }
   .head-baseline, .head-profile { fill:none; stroke:var(--head-color); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
   .head-baseline { opacity:.36; }
@@ -59,15 +64,9 @@
   @keyframes head-emphasis { 0%,27%,100% { opacity:.07 } 40%,88% { opacity:.25 } }
   @keyframes target-glow { 0%,46%,100% { opacity:.6 } 56%,72% { opacity:1 } }
   .frame-scan { animation: scan 6.4s ease-in-out infinite; }
-  .case { animation: swap 12.8s linear infinite; }
+  .case { animation: swap 12.8s step-end infinite; }
   .case-b { opacity: 0; animation-delay: -6.4s; }
-  .prediction { animation: reveal 12.8s ease-out infinite; }
-  .range-fill { transform-box: fill-box; transform-origin: left center; animation: grow 12.8s ease-out infinite; }
-  .case-b .prediction, .case-b .range-fill { animation-delay: -6.4s; }
-  .boundary-pin { fill:none; stroke-width:1.3; }
-  @keyframes swap { 0%,47% { opacity:1 } 50%,97% { opacity:0 } 100% { opacity:1 } }
-  @keyframes reveal { 0%,23%,50%,100% { opacity:0 } 29%,47% { opacity:1 } }
-  @keyframes grow { 0%,23% { transform:scaleX(.05) } 30%,100% { transform:scaleX(1) } }
+  @keyframes swap { 0% { opacity:1 } 50%,100% { opacity:0 } }
   @keyframes input-flow { 0%,2% { opacity:0; stroke-dashoffset:93 } 5% { opacity:1 } 15% { opacity:1; stroke-dashoffset:0 } 20%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes encode-flow { 0%,12% { opacity:0; stroke-dashoffset:93 } 16% { opacity:1 } 29% { opacity:1; stroke-dashoffset:0 } 33%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes head-flow { 0%,22% { opacity:0; stroke-dashoffset:93 } 27% { opacity:1 } 39% { opacity:1; stroke-dashoffset:0 } 45%,100% { opacity:0; stroke-dashoffset:-17 } }
@@ -77,10 +76,8 @@
   @keyframes encode-glow { 0%,13%,49%,100% { opacity:.22 } 28% { opacity:1 } }
   @keyframes latent-glow { 0%,17%,45%,100% { opacity:.52; transform:translateY(0) } 28% { opacity:1; transform:translateY(-4px) } }
   @media (prefers-reduced-motion: reduce) {
-    .case, .prediction, .range-fill, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
+    .case, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
     .case-b, .signal, .frame-scan { opacity:0 }
-    .prediction { opacity:1; transform:none }
-    .range-fill { transform:none }
   }
 </style>
 <rect x=".5" y=".5" width="379" height="1178" rx="11" fill="#f7f4ee" stroke="#d2c9b8"/>
@@ -88,14 +85,8 @@
 <path class="signal input-packet" d="M190 224v22" pathLength="100" style="--pulse-ink:#694a8e"/>
 <path class="wire" d="M190 483v22" marker-end="url(#arrow)"/>
 <path class="signal head-packet" d="M190 483v22" pathLength="100" style="--pulse-ink:#6d5987"/>
-<path class="wire" d="M135 723v22" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M135 723v22" pathLength="100" style="--pulse-ink:#85754d"/>
-<path class="wire" d="M190 723v22" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M190 723v22" pathLength="100" style="--pulse-ink:#6d5987"/>
-<path class="wire" d="M245 723v22" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M245 723v22" pathLength="100" style="--pulse-ink:#587364"/>
-<path class="wire" d="M336 723v10h23v294h-4" marker-end="url(#arrow)"/>
-<path class="signal training-packet" d="M336 723v10h23v294h-4" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="wire" d="M336 723v10h40v294h-21" marker-end="url(#arrow)"/>
+<path class="signal training-packet" d="M336 723v10h40v294h-21" pathLength="100" style="--pulse-ink:#85754d"/>
 <g transform="translate(26 248)" class="backbone-card">
 <rect class="card" width="328" height="235" rx="15"/>
 <text x="14" y="29" class="stage-label">GAM BACKBONE</text>
@@ -182,29 +173,22 @@
 <g transform="translate(26 747)" class="inference-card">
 <rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<rect class="interval-key" x="14" y="41" width="300" height="27" rx="6"/>
-<text x="24" y="59" class="interval-combine">([s, e], p) → Scored interval</text>
-<text x="14" y="83" class="small">p comes from membership within [s, e].</text>
-<text x="14" y="98" class="small">Confidence guides which intervals are kept.</text>
-<text x="14" y="118" class="tiny-label">FINAL TIME RANGES</text>
-<rect x="14" y="127" width="300" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="149" class="mono">0 s</text>
-<text x="314" y="149" class="mono" text-anchor="end">165.8 s</text>
-<g class="prediction">
-<rect class="range-fill" x="23.59" y="127" width="32.75" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M23.59 123v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M56.34 123v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="155" width="300" height="24" rx="6"/>
-<text x="24" y="173" class="mono">MATCH 1</text>
-<text x="304" y="173" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
-<rect class="range-fill" x="293.01" y="127" width="13.21" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M293.01 123v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M306.22 123v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="184" width="300" height="24" rx="6"/>
-<text x="24" y="202" class="mono">MATCH 2</text>
-<text x="304" y="202" class="range-time" text-anchor="end">≈154.2–161.5 s</text>
-<text x="14" y="225" class="score">2 moments · 94.3% IoU</text>
-</g>
+<text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
+<text x="52" y="78" class="start-time" text-anchor="middle">5.3 s</text>
+<text x="288" y="78" class="end-time" text-anchor="middle">23.4 s</text>
+<rect class="decoded-match" x="52" y="94" width="236" height="8" rx="4"/>
+<path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
+<path class="interval-endpoint" d="M288 87v22" stroke="#6d5987"/>
+<rect class="confidence-pill" x="113" y="126" width="114" height="22" rx="6"/>
+<text x="170" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
+<text x="14" y="169" class="tiny-label">FINAL TIME RANGES</text>
+<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
+<text x="14" y="200" class="mono">0 s</text>
+<text x="314" y="200" class="mono" text-anchor="end">165.8 s</text>
+<rect x="23.59" y="178" width="32.75" height="7" rx="3.5" fill="#4b2e83"/>
+<rect x="293.01" y="178" width="13.21" height="7" rx="3.5" fill="#8b76a5"/>
+<text x="14" y="216" class="range-summary">5.3–23.4 s  ·  154.2–161.5 s</text>
+<text x="14" y="231" class="score">2 moments · 94.3% IoU</text>
 </g>
 <g transform="translate(26 1014)" class="training-card">
 <rect class="card" width="328" height="147" rx="15"/>
@@ -242,23 +226,21 @@
 <g transform="translate(26 747)" class="inference-card">
 <rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<rect class="interval-key" x="14" y="41" width="300" height="27" rx="6"/>
-<text x="24" y="59" class="interval-combine">([s, e], p) → Scored interval</text>
-<text x="14" y="83" class="small">p comes from membership within [s, e].</text>
-<text x="14" y="98" class="small">Confidence guides which intervals are kept.</text>
-<text x="14" y="118" class="tiny-label">FINAL TIME RANGES</text>
-<rect x="14" y="127" width="300" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="149" class="mono">0 s</text>
-<text x="314" y="149" class="mono" text-anchor="end">175.1 s</text>
-<g class="prediction">
-<rect class="range-fill" x="130.16" y="127" width="41.12" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M130.16 123v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M171.28 123v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="155" width="300" height="24" rx="6"/>
-<text x="24" y="173" class="mono">MATCH 1</text>
-<text x="304" y="173" class="range-time" text-anchor="end">≈67.8–91.8 s</text>
-<text x="14" y="225" class="score">1 moment · 98.0% IoU</text>
-</g>
+<text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
+<text x="52" y="78" class="start-time" text-anchor="middle">67.8 s</text>
+<text x="288" y="78" class="end-time" text-anchor="middle">91.8 s</text>
+<rect class="decoded-match" x="52" y="94" width="236" height="8" rx="4"/>
+<path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
+<path class="interval-endpoint" d="M288 87v22" stroke="#6d5987"/>
+<rect class="confidence-pill" x="113" y="126" width="114" height="22" rx="6"/>
+<text x="170" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
+<text x="14" y="169" class="tiny-label">FINAL TIME RANGES</text>
+<rect x="14" y="178" width="300" height="7" rx="3.5" fill="#e3dce8"/>
+<text x="14" y="200" class="mono">0 s</text>
+<text x="314" y="200" class="mono" text-anchor="end">175.1 s</text>
+<rect x="130.16" y="178" width="41.12" height="7" rx="3.5" fill="#4b2e83"/>
+<text x="14" y="216" class="range-summary">67.8–91.8 s</text>
+<text x="14" y="231" class="score">1 moment · 98.0% IoU</text>
 </g>
 <g transform="translate(26 1014)" class="training-card">
 <rect class="card" width="328" height="147" rx="15"/>
@@ -272,4 +254,10 @@
 <text x="14" y="129" class="small">Supervise boundaries, membership, and confidence.</text>
 </g>
 </g>
+<path class="head-connection" d="M40 590H21Q14 590 14 597V838Q14 845 21 845H76" stroke="#85754d" marker-end="url(#arrow-start)"/>
+<path class="signal output-packet" d="M40 590H21Q14 590 14 597V838Q14 845 21 845H76" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="head-connection" d="M340 639H357Q364 639 364 646V853Q364 860 357 860H320Q314 860 314 854" stroke="#6d5987" marker-end="url(#arrow-end)"/>
+<path class="signal output-packet" d="M340 639H357Q364 639 364 646V853Q364 860 357 860H320Q314 860 314 854" pathLength="100" style="--pulse-ink:#6d5987"/>
+<path class="head-connection" d="M340 688H367Q372 688 372 695V877Q372 884 365 884H255" stroke="#587364" marker-end="url(#arrow-membership)"/>
+<path class="signal output-packet" d="M340 688H367Q372 688 372 695V877Q372 884 365 884H255" pathLength="100" style="--pulse-ink:#587364"/>
 </svg>
