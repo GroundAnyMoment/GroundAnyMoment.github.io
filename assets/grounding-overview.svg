@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 403" width="1120" height="403" role="img" aria-labelledby="title desc">
 <title id="title">GAM video grounding from query to time range</title>
-<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Color-matched arrows connect Start and End to the focused match’s two time markers and Membership to that match’s confidence. Two guide lines project its endpoints onto the timeline at the same times. OMTG-Bench alternates between two focuses while both returned intervals stay visible. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
+<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Color-matched arrows connect Start and End to the focused match’s two time markers and Membership to that match’s confidence. The boundaries appear first, followed by membership-based confidence. The guides then trace to those times on the full-video timeline, and the returned interval appears. On OMTG-Bench, the first interval stays in place while the second is decoded. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
     <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
@@ -22,12 +22,18 @@
   .start-time, .end-time { font:650 12px ui-monospace, monospace; }
   .start-time { fill:#766641; }
   .end-time { fill:#644d80; }
+  .boundary-track { fill:#e8e3eb; }
   .decoded-match { fill:#9c88b5; }
+  .returned-label { fill:#4b2e83; font-size:9px; font-weight:700; }
+  .stage { opacity:0; }
+  .guide-pulse { fill:none; stroke-width:1.8; stroke-dasharray:12 88; opacity:0; }
+  .first-guide { animation:first-guide 9.6s linear infinite; }
+  .second-guide { animation:second-guide 9.6s linear infinite; }
   .match-guide { fill:none; stroke-width:1.15; stroke-dasharray:3 2.5; opacity:.78; }
   .timeline-tick { fill:none; stroke-width:1.35; }
   .timeline-label { fill:#5a5063; font-size:9.7px; font-weight:700; }
-  .match-first, .match-second { animation:swap 6.4s step-end infinite; }
-  .match-second { opacity:0; animation-delay:-3.2s; }
+  .match-first { animation:focus-first 9.6s step-end infinite; }
+  .match-second { opacity:0; animation:focus-second 9.6s step-end infinite; }
   .interval-endpoint { fill:none; stroke-width:2; }
   .confidence-pill { fill:#eef4ef; stroke:#c7d6cb; }
   .confidence-label { fill:#455f50; font-size:11px; font-weight:700; }
@@ -38,52 +44,82 @@
   .rule { stroke: #e2dce6; }
   .wire { fill: none; stroke: #8e8199; stroke-width: 1.4; }
   .model-frame { fill: #eee8f5; stroke: #9a88ae; }
-  .model-outline { fill: none; stroke: #7b5ba0; stroke-width: 1.5; opacity: .25; animation: encode-glow 6.4s ease-in-out infinite; }
-  .latent { fill: #8771a1; opacity: .5; animation: latent-glow 6.4s ease-in-out infinite; }
+  .model-outline { fill: none; stroke: #7b5ba0; stroke-width: 1.5; opacity: .25; animation: encode-glow 9.6s ease-in-out infinite; }
+  .latent { fill: #8771a1; opacity: .5; animation: latent-glow 9.6s ease-in-out infinite; }
   .latent-1 { animation-delay: .13s; }
   .latent-2 { animation-delay: .26s; }
-  .token-light { animation: token-glow 6.4s ease-in-out infinite; }
+  .token-light { animation: token-glow 9.6s ease-in-out infinite; }
   .head-panel { fill:#fbfafc; stroke:#e3dce7; }
   .head-name { font-size:11px; font-weight:700; fill:var(--head-color); }
   .head-role { font-size:10px; fill:#514660; }
-  .head-fill { fill:var(--head-color); opacity:.15; animation: head-emphasis 6.4s ease-in-out infinite; }
+  .head-fill { fill:var(--head-color); opacity:.15; animation: head-emphasis 9.6s ease-in-out infinite; }
   .head-baseline, .head-profile { fill:none; stroke:var(--head-color); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
   .head-baseline { opacity:.36; }
-  .head-profile { stroke-dasharray:1; animation: head-predict 6.4s linear infinite; }
+  .head-profile { stroke-dasharray:1; animation: head-predict 9.6s linear infinite; }
   .signal { fill: none; stroke: var(--pulse-ink, #4b2e83); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 18 82; opacity: 0; }
-  .input-packet { animation: input-flow 6.4s ease-in-out infinite; }
-  .encode-packet { animation: encode-flow 6.4s ease-in-out infinite; }
-  .head-packet { animation: head-flow 6.4s ease-in-out infinite; }
-  .output-packet { animation: output-flow 6.4s ease-in-out infinite; }
-  .training-packet { animation: training-flow 6.4s ease-in-out infinite; }
-  .target-range { opacity:.72; animation: target-glow 6.4s ease-in-out infinite; }
+  .input-packet { animation: input-flow 9.6s ease-in-out infinite; }
+  .encode-packet { animation: encode-flow 9.6s ease-in-out infinite; }
+  .head-packet { animation: head-flow 9.6s ease-in-out infinite; }
+  .boundary-packet { animation:boundary-handoff 9.6s ease-in-out infinite; }
+  .confidence-packet { animation:confidence-handoff 9.6s ease-in-out infinite; }
+  .case-b .boundary-packet { animation-name:single-boundary-handoff; }
+  .case-b .confidence-packet { animation-name:single-confidence-handoff; }
+  .training-packet { animation: training-flow 9.6s ease-in-out infinite; }
+  .target-range { opacity:.72; animation: target-glow 9.6s ease-in-out infinite; }
   .target-time { font: 650 12px ui-monospace, monospace; fill:#665638; }
   .training-card .stage-label { fill:#766641; }
-  @keyframes training-flow { 0%,38% { opacity:0; stroke-dashoffset:93 } 42% { opacity:1 } 54% { opacity:1; stroke-dashoffset:0 } 58%,100% { opacity:0; stroke-dashoffset:-17 } }
+  @keyframes training-flow { 0%,25.333% { opacity:0; stroke-dashoffset:93 } 28.000% { opacity:1 } 36.000% { opacity:1; stroke-dashoffset:0 } 38.667%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes head-predict {
-    0%,27% { opacity:0; stroke-dashoffset:1 }
-    28% { opacity:1 }
-    40%,88% { opacity:1; stroke-dashoffset:0 }
-    97%,100% { opacity:0; stroke-dashoffset:0 }
+    0%,18.000% { opacity:0; stroke-dashoffset:1 }
+    18.667% { opacity:1 }
+    26.667%,94% { opacity:1; stroke-dashoffset:0 }
+    99%,100% { opacity:0; stroke-dashoffset:0 }
   }
-  @keyframes head-emphasis { 0%,27%,100% { opacity:.07 } 40%,88% { opacity:.25 } }
-  @keyframes target-glow { 0%,46%,100% { opacity:.6 } 56%,72% { opacity:1 } }
-  .frame-scan { animation: scan 6.4s ease-in-out infinite; }
-  .case { animation: swap 12.8s step-end infinite; }
-  .case-b { opacity: 0; animation-delay: -6.4s; }
+  @keyframes head-emphasis { 0%,18.000%,100% { opacity:.07 } 26.667%,94% { opacity:.25 } }
+  @keyframes target-glow { 0%,30.667%,100% { opacity:.6 } 37.333%,48.000% { opacity:1 } }
+  .frame-scan { animation: scan 9.6s ease-in-out infinite; }
+  .case { animation: swap 19.2s step-end infinite; }
+  .case-b { opacity:0; animation-delay:-9.6s; }
   @keyframes swap { 0% { opacity:1 } 50%,100% { opacity:0 } }
-  @keyframes input-flow { 0%,2% { opacity:0; stroke-dashoffset:93 } 5% { opacity:1 } 15% { opacity:1; stroke-dashoffset:0 } 20%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes encode-flow { 0%,12% { opacity:0; stroke-dashoffset:93 } 16% { opacity:1 } 29% { opacity:1; stroke-dashoffset:0 } 33%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes head-flow { 0%,22% { opacity:0; stroke-dashoffset:93 } 27% { opacity:1 } 39% { opacity:1; stroke-dashoffset:0 } 45%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes output-flow { 0%,39% { opacity:0; stroke-dashoffset:93 } 43% { opacity:1 } 51% { opacity:1; stroke-dashoffset:0 } 55%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes scan { 0%,5% { opacity:.4; transform:translateX(0) } 10% { opacity:1; transform:translateX(var(--frame-step)) } 17%,23% { opacity:.94; transform:translateX(calc(var(--frame-step) * 2)) } 29%,100% { opacity:0; transform:translateX(calc(var(--frame-step) * 2)) } }
-  @keyframes token-glow { 0%,6%,36%,100% { opacity:.56 } 21% { opacity:1 } }
-  @keyframes encode-glow { 0%,13%,49%,100% { opacity:.22 } 28% { opacity:1 } }
-  @keyframes latent-glow { 0%,17%,45%,100% { opacity:.52; transform:translateY(0) } 28% { opacity:1; transform:translateY(-4px) } }
-  @media (prefers-reduced-motion: reduce) {
-    .case, .match-first, .match-second, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
-    .case-b, .signal, .frame-scan { opacity:0 }
-  }
+  @keyframes input-flow { 0%,1.333% { opacity:0; stroke-dashoffset:93 } 3.333% { opacity:1 } 10.000% { opacity:1; stroke-dashoffset:0 } 13.333%,100% { opacity:0; stroke-dashoffset:-17 } }
+  @keyframes encode-flow { 0%,8.000% { opacity:0; stroke-dashoffset:93 } 10.667% { opacity:1 } 19.333% { opacity:1; stroke-dashoffset:0 } 22.000%,100% { opacity:0; stroke-dashoffset:-17 } }
+  @keyframes head-flow { 0%,14.667% { opacity:0; stroke-dashoffset:93 } 18.000% { opacity:1 } 26.000% { opacity:1; stroke-dashoffset:0 } 30.000%,100% { opacity:0; stroke-dashoffset:-17 } }
+  @keyframes scan { 0%,3.333% { opacity:.4; transform:translateX(0) } 6.667% { opacity:1; transform:translateX(var(--frame-step)) } 11.333%,15.333% { opacity:.94; transform:translateX(calc(var(--frame-step) * 2)) } 19.333%,100% { opacity:0; transform:translateX(calc(var(--frame-step) * 2)) } }
+  @keyframes token-glow { 0%,4.000%,24.000%,100% { opacity:.56 } 14.000% { opacity:1 } }
+  @keyframes encode-glow { 0%,8.667%,32.667%,100% { opacity:.22 } 18.667% { opacity:1 } }
+  @keyframes latent-glow { 0%,11.333%,30.000%,100% { opacity:.52; transform:translateY(0) } 18.667% { opacity:1; transform:translateY(-4px) } }
+</style>
+<style>@keyframes focus-first { 0% { opacity:1 } 60.000%,100% { opacity:0 } }
+@keyframes focus-second { 0% { opacity:0 } 60.000%,100% { opacity:1 } }
+.first-boundaries { animation:first-boundaries 9.6s ease-out infinite; }
+@keyframes first-boundaries { 0%,30.208% { opacity:0 } 32.604%,100% { opacity:1 } }
+.first-confidence { animation:first-confidence 9.6s ease-out infinite; }
+@keyframes first-confidence { 0%,39.375% { opacity:0 } 41.979%,100% { opacity:1 } }
+.first-projection { animation:first-projection 9.6s ease-out infinite; }
+@keyframes first-projection { 0%,43.125% { opacity:0 } 44.375%,100% { opacity:1 } }
+.first-result { animation:first-result 9.6s ease-out infinite; }
+@keyframes first-result { 0%,48.646% { opacity:0 } 50.833%,100% { opacity:1 } }
+.second-boundaries { animation:second-boundaries 9.6s ease-out infinite; }
+@keyframes second-boundaries { 0%,64.583% { opacity:0 } 67.188%,100% { opacity:1 } }
+.second-confidence { animation:second-confidence 9.6s ease-out infinite; }
+@keyframes second-confidence { 0%,72.917% { opacity:0 } 75.208%,100% { opacity:1 } }
+.second-projection { animation:second-projection 9.6s ease-out infinite; }
+@keyframes second-projection { 0%,76.146% { opacity:0 } 77.396%,100% { opacity:1 } }
+.second-result { animation:second-result 9.6s ease-out infinite; }
+@keyframes second-result { 0%,81.042% { opacity:0 } 83.229%,100% { opacity:1 } }
+@keyframes boundary-handoff { 0% { opacity:0; stroke-dashoffset:100 } 24.583% { opacity:0; stroke-dashoffset:100 } 26.562% { opacity:1 } 31.250% { opacity:1; stroke-dashoffset:18 } 33.333% { opacity:0; stroke-dashoffset:0 } 60.104% { opacity:0; stroke-dashoffset:100 } 61.875% { opacity:1 } 66.146% { opacity:1; stroke-dashoffset:18 } 67.708% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }
+@keyframes confidence-handoff { 0% { opacity:0; stroke-dashoffset:100 } 33.333% { opacity:0; stroke-dashoffset:100 } 35.417% { opacity:1 } 40.625% { opacity:1; stroke-dashoffset:18 } 42.500% { opacity:0; stroke-dashoffset:0 } 67.812% { opacity:0; stroke-dashoffset:100 } 69.688% { opacity:1 } 73.958% { opacity:1; stroke-dashoffset:18 } 75.521% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }
+@keyframes single-boundary-handoff { 0% { opacity:0; stroke-dashoffset:100 } 24.583% { opacity:0; stroke-dashoffset:100 } 26.562% { opacity:1 } 31.250% { opacity:1; stroke-dashoffset:18 } 33.333% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }
+@keyframes single-confidence-handoff { 0% { opacity:0; stroke-dashoffset:100 } 33.333% { opacity:0; stroke-dashoffset:100 } 35.417% { opacity:1 } 40.625% { opacity:1; stroke-dashoffset:18 } 42.500% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }
+@keyframes first-guide { 0% { opacity:0; stroke-dashoffset:100 } 43.229% { opacity:0; stroke-dashoffset:100 } 44.063% { opacity:1 } 47.812% { opacity:1; stroke-dashoffset:12 } 48.854% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }
+@keyframes second-guide { 0% { opacity:0; stroke-dashoffset:100 } 76.250% { opacity:0; stroke-dashoffset:100 } 77.188% { opacity:1 } 80.312% { opacity:1; stroke-dashoffset:12 } 81.250% { opacity:0; stroke-dashoffset:0 } 100% { opacity:0 } }</style>
+<style>
+@media (prefers-reduced-motion: reduce) {
+  .case, .match-first, .match-second, .signal, .frame-scan, .model-outline, .token-light,
+  .latent, .head-profile, .head-fill, .target-range, .stage, .guide-pulse { animation:none }
+  .stage { opacity:1 }
+  .case-b, .match-second, .signal, .frame-scan, .guide-pulse { opacity:0 }
+}
 </style>
 <rect x=".5" y=".5" width="1119" height="402" rx="11" fill="#f7f4ee" stroke="#d2c9b8"/>
 <path class="wire" d="M253 111C272 111 272 97 289 97" marker-end="url(#arrow)"/>
@@ -184,40 +220,75 @@
 <text x="14" y="200" class="mono">0 s</text>
 <text x="141.5" y="200" class="timeline-label" text-anchor="middle">FULL VIDEO TIMELINE</text>
 <text x="257" y="200" class="mono" text-anchor="end">165.8 s</text>
-<rect x="21.77" y="178" width="26.53" height="7" rx="3.5" fill="#bbaece"/>
-<rect x="240.00" y="178" width="10.70" height="7" rx="3.5" fill="#bbaece"/>
+<g class="stage first-result published-range">
+<rect x="21.77" y="178" width="26.53" height="7" rx="3.5" fill="#a998be"/>
+<text x="14" y="216" class="range-summary">5.3–23.4 s</text>
+</g>
+<g class="stage second-result published-range">
+<rect x="240.00" y="178" width="10.70" height="7" rx="3.5" fill="#a998be"/>
+<text x="103" y="216" class="range-summary">· 154.2–161.5 s</text>
+</g>
 <g class="match-focus match-first">
-<path class="match-guide start-guide" d="M52 109V147C52 160 21.77 162 21.77 178" stroke="#85754d"/>
-<path class="timeline-tick start-tick" d="M21.77 176v11" stroke="#85754d"/>
-<path class="match-guide end-guide" d="M231 109V147C231 160 48.30 162 48.30 178" stroke="#6d5987"/>
-<path class="timeline-tick end-tick" d="M48.30 176v11" stroke="#6d5987"/>
-<text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
+<text x="14" y="51" class="tiny-label">MATCH 1</text>
+<g class="stage first-result">
+<text x="257" y="51" class="returned-label" text-anchor="end">RETURNED</text>
+</g>
+<rect class="boundary-track" x="52" y="94" width="179" height="8" rx="4"/>
+<g class="stage first-boundaries">
 <text x="52" y="78" class="start-time" text-anchor="middle">5.3 s</text>
 <text x="231" y="78" class="end-time" text-anchor="middle">23.4 s</text>
 <rect class="decoded-match" x="52" y="94" width="179" height="8" rx="4"/>
 <path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
 <path class="interval-endpoint" d="M231 87v22" stroke="#6d5987"/>
+</g>
+<g class="stage first-confidence">
 <rect class="confidence-pill" x="84.5" y="126" width="114" height="22" rx="6"/>
 <text x="141.5" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
+</g>
+<g class="stage first-projection">
+<path class="match-guide start-guide" d="M52 109V147C52 160 21.77 162 21.77 178" stroke="#85754d"/>
+<path class="guide-pulse first-guide" d="M52 109V147C52 160 21.77 162 21.77 178" stroke="#85754d" pathLength="100"/>
+<path class="match-guide end-guide" d="M231 109V147C231 160 48.30 162 48.30 178" stroke="#6d5987"/>
+<path class="guide-pulse first-guide" d="M231 109V147C231 160 48.30 162 48.30 178" stroke="#6d5987" pathLength="100"/>
+</g>
+<g class="stage first-result">
 <rect class="active-range" x="21.77" y="178" width="26.53" height="7" rx="3.5" fill="#4b2e83"/>
+<path class="timeline-tick start-tick" d="M21.77 176v11" stroke="#85754d"/>
+<path class="timeline-tick end-tick" d="M48.30 176v11" stroke="#6d5987"/>
+</g>
 </g>
 <g class="match-focus match-second">
-<path class="match-guide start-guide" d="M52 109V147C52 160 240.00 162 240.00 178" stroke="#85754d"/>
-<path class="timeline-tick start-tick" d="M240.00 176v11" stroke="#85754d"/>
-<path class="match-guide end-guide" d="M231 109V147C231 160 250.70 162 250.70 178" stroke="#6d5987"/>
-<path class="timeline-tick end-tick" d="M250.70 176v11" stroke="#6d5987"/>
-<text x="14" y="51" class="tiny-label">MATCH 2 · SCORED INTERVAL</text>
+<text x="14" y="51" class="tiny-label">MATCH 2</text>
+<g class="stage second-result">
+<text x="257" y="51" class="returned-label" text-anchor="end">RETURNED</text>
+</g>
+<rect class="boundary-track" x="52" y="94" width="179" height="8" rx="4"/>
+<g class="stage second-boundaries">
 <text x="52" y="78" class="start-time" text-anchor="middle">154.2 s</text>
 <text x="231" y="78" class="end-time" text-anchor="middle">161.5 s</text>
 <rect class="decoded-match" x="52" y="94" width="179" height="8" rx="4"/>
 <path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
 <path class="interval-endpoint" d="M231 87v22" stroke="#6d5987"/>
+</g>
+<g class="stage second-confidence">
 <rect class="confidence-pill" x="84.5" y="126" width="114" height="22" rx="6"/>
 <text x="141.5" y="141" class="confidence-label" text-anchor="middle">Confidence p₂</text>
-<rect class="active-range" x="240.00" y="178" width="10.70" height="7" rx="3.5" fill="#4b2e83"/>
 </g>
-<text x="14" y="216" class="range-summary">5.3–23.4 s  ·  154.2–161.5 s</text>
+<g class="stage second-projection">
+<path class="match-guide start-guide" d="M52 109V147C52 160 240.00 162 240.00 178" stroke="#85754d"/>
+<path class="guide-pulse second-guide" d="M52 109V147C52 160 240.00 162 240.00 178" stroke="#85754d" pathLength="100"/>
+<path class="match-guide end-guide" d="M231 109V147C231 160 250.70 162 250.70 178" stroke="#6d5987"/>
+<path class="guide-pulse second-guide" d="M231 109V147C231 160 250.70 162 250.70 178" stroke="#6d5987" pathLength="100"/>
+</g>
+<g class="stage second-result">
+<rect class="active-range" x="240.00" y="178" width="10.70" height="7" rx="3.5" fill="#4b2e83"/>
+<path class="timeline-tick start-tick" d="M240.00 176v11" stroke="#85754d"/>
+<path class="timeline-tick end-tick" d="M250.70 176v11" stroke="#6d5987"/>
+</g>
+</g>
+<g class="stage second-result">
 <text x="14" y="231" class="score">2 moments · 94.3% IoU</text>
+</g>
 </g>
 <g transform="translate(19 289)" class="training-card">
 <rect class="card" width="1082" height="94" rx="15"/>
@@ -234,6 +305,12 @@
 <text x="777" y="54" class="small">Start and end boundaries</text>
 <text x="777" y="72" class="small">Frame membership and IoU-aware confidence</text>
 </g>
+<path class="head-connection" d="M788 105H818Q829 105 839 113Q846 120 860 120H880" stroke="#85754d" marker-end="url(#arrow-start)"/>
+<path class="signal output-packet boundary-packet" d="M788 105H818Q829 105 839 113Q846 120 860 120H880" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="head-connection" d="M788 154H810Q821 154 833 142Q841 135 849 135H1054Q1061 135 1061 127" stroke="#6d5987" marker-end="url(#arrow-end)"/>
+<path class="signal output-packet boundary-packet" d="M788 154H810Q821 154 833 142Q841 135 849 135H1054Q1061 135 1061 127" pathLength="100" style="--pulse-ink:#6d5987"/>
+<path class="head-connection" d="M788 203H811Q823 203 831 185Q847 159 875 159H913" stroke="#587364" marker-end="url(#arrow-membership)"/>
+<path class="signal output-packet confidence-packet" d="M788 203H811Q823 203 831 185Q847 159 875 159H913" pathLength="100" style="--pulse-ink:#587364"/>
 </g>
 <g class="case case-b">
 <g transform="translate(19 22)" class="input-card">
@@ -261,24 +338,42 @@
 <text x="14" y="200" class="mono">0 s</text>
 <text x="141.5" y="200" class="timeline-label" text-anchor="middle">FULL VIDEO TIMELINE</text>
 <text x="257" y="200" class="mono" text-anchor="end">175.1 s</text>
-<rect x="108.09" y="178" width="33.31" height="7" rx="3.5" fill="#bbaece"/>
+<g class="stage first-result published-range">
+<rect x="108.09" y="178" width="33.31" height="7" rx="3.5" fill="#a998be"/>
+<text x="14" y="216" class="range-summary">67.8–91.8 s</text>
+</g>
 <g class="match-focus">
-<path class="match-guide start-guide" d="M52 109V147C52 160 108.09 162 108.09 178" stroke="#85754d"/>
-<path class="timeline-tick start-tick" d="M108.09 176v11" stroke="#85754d"/>
-<path class="match-guide end-guide" d="M231 109V147C231 160 141.40 162 141.40 178" stroke="#6d5987"/>
-<path class="timeline-tick end-tick" d="M141.40 176v11" stroke="#6d5987"/>
-<text x="14" y="51" class="tiny-label">MATCH 1 · SCORED INTERVAL</text>
+<text x="14" y="51" class="tiny-label">MATCH 1</text>
+<g class="stage first-result">
+<text x="257" y="51" class="returned-label" text-anchor="end">RETURNED</text>
+</g>
+<rect class="boundary-track" x="52" y="94" width="179" height="8" rx="4"/>
+<g class="stage first-boundaries">
 <text x="52" y="78" class="start-time" text-anchor="middle">67.8 s</text>
 <text x="231" y="78" class="end-time" text-anchor="middle">91.8 s</text>
 <rect class="decoded-match" x="52" y="94" width="179" height="8" rx="4"/>
 <path class="interval-endpoint" d="M52 87v22" stroke="#85754d"/>
 <path class="interval-endpoint" d="M231 87v22" stroke="#6d5987"/>
+</g>
+<g class="stage first-confidence">
 <rect class="confidence-pill" x="84.5" y="126" width="114" height="22" rx="6"/>
 <text x="141.5" y="141" class="confidence-label" text-anchor="middle">Confidence p₁</text>
-<rect class="active-range" x="108.09" y="178" width="33.31" height="7" rx="3.5" fill="#4b2e83"/>
 </g>
-<text x="14" y="216" class="range-summary">67.8–91.8 s</text>
+<g class="stage first-projection">
+<path class="match-guide start-guide" d="M52 109V147C52 160 108.09 162 108.09 178" stroke="#85754d"/>
+<path class="guide-pulse first-guide" d="M52 109V147C52 160 108.09 162 108.09 178" stroke="#85754d" pathLength="100"/>
+<path class="match-guide end-guide" d="M231 109V147C231 160 141.40 162 141.40 178" stroke="#6d5987"/>
+<path class="guide-pulse first-guide" d="M231 109V147C231 160 141.40 162 141.40 178" stroke="#6d5987" pathLength="100"/>
+</g>
+<g class="stage first-result">
+<rect class="active-range" x="108.09" y="178" width="33.31" height="7" rx="3.5" fill="#4b2e83"/>
+<path class="timeline-tick start-tick" d="M108.09 176v11" stroke="#85754d"/>
+<path class="timeline-tick end-tick" d="M141.40 176v11" stroke="#6d5987"/>
+</g>
+</g>
+<g class="stage first-result">
 <text x="14" y="231" class="score">1 moment · 98.0% IoU</text>
+</g>
 </g>
 <g transform="translate(19 289)" class="training-card">
 <rect class="card" width="1082" height="94" rx="15"/>
@@ -293,11 +388,11 @@
 <text x="777" y="54" class="small">Start and end boundaries</text>
 <text x="777" y="72" class="small">Frame membership and IoU-aware confidence</text>
 </g>
-</g>
 <path class="head-connection" d="M788 105H818Q829 105 839 113Q846 120 860 120H880" stroke="#85754d" marker-end="url(#arrow-start)"/>
-<path class="signal output-packet" d="M788 105H818Q829 105 839 113Q846 120 860 120H880" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="signal output-packet boundary-packet" d="M788 105H818Q829 105 839 113Q846 120 860 120H880" pathLength="100" style="--pulse-ink:#85754d"/>
 <path class="head-connection" d="M788 154H810Q821 154 833 142Q841 135 849 135H1054Q1061 135 1061 127" stroke="#6d5987" marker-end="url(#arrow-end)"/>
-<path class="signal output-packet" d="M788 154H810Q821 154 833 142Q841 135 849 135H1054Q1061 135 1061 127" pathLength="100" style="--pulse-ink:#6d5987"/>
+<path class="signal output-packet boundary-packet" d="M788 154H810Q821 154 833 142Q841 135 849 135H1054Q1061 135 1061 127" pathLength="100" style="--pulse-ink:#6d5987"/>
 <path class="head-connection" d="M788 203H811Q823 203 831 185Q847 159 875 159H913" stroke="#587364" marker-end="url(#arrow-membership)"/>
-<path class="signal output-packet" d="M788 203H811Q823 203 831 185Q847 159 875 159H913" pathLength="100" style="--pulse-ink:#587364"/>
+<path class="signal output-packet confidence-packet" d="M788 203H811Q823 203 831 185Q847 159 875 159H913" pathLength="100" style="--pulse-ink:#587364"/>
+</g>
 </svg>
