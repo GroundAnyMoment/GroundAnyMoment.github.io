@@ -6,7 +6,7 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=94a8f19046">
+  <link rel="stylesheet" href="styles.css?v=b067cffc0e">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body id="top">
@@ -58,10 +58,10 @@
 
       <figure class="shell grounding-overview">
         <picture>
-          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=a8258c1dff" width="380" height="897">
-          <img src="assets/grounding-overview.svg?v=f5a752d4a9" width="1120" height="311" alt="Video tokens, language tokens, and learnable moment slots are jointly contextualized by a pretrained VLM. The start and end heads determine intervals, while the membership head supplies confidence. GAM predicts two moments on OMTG-Bench and one on COIN.">
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=ecc0bec4d7" width="380" height="1335">
+          <img src="assets/grounding-overview.svg?v=4827835267" width="1120" height="781" alt="Animated matrix product of projected moment slots and video frames. Training compares the logits with ground-truth targets. Inference decodes start and end frames and pools membership scores within the interval.">
         </picture>
-        <figcaption>GAM’s grounding pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
+        <figcaption>GAM’s slot-to-frame scoring in training and inference, illustrated with small matrices and two video examples.</figcaption>
       </figure>
     </section>
 
@@ -144,9 +144,9 @@
         </article>
       </div>
 
-      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. On narrow screens, scroll horizontally to see all benchmarks.</p>
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Benchmark results table">
-        <table class="main-table" aria-describedby="main-table-note">
+      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5.</p>
+      <div class="benchmark-table" role="region" aria-label="Benchmark results table">
+        <table role="table" class="main-table" aria-describedby="main-table-note">
           <caption>Grounding performance across nine benchmarks</caption>
           <thead>
             <tr>
@@ -163,519 +163,519 @@
               <th colspan="2" scope="colgroup">ProcObject (multi)</th>
               <th colspan="2" scope="colgroup">EG-VQA</th>
               <th colspan="2" scope="colgroup">ActivityNet</th>
-              <th colspan="2" scope="colgroup">QVHighlights</th>
+              <th colspan="2" scope="colgroup">QV<wbr>Highlights</th>
               <th colspan="2" scope="colgroup">LongVALE</th>
               <th colspan="2" scope="colgroup">COIN</th>
               <th colspan="2" scope="colgroup">ProcObject (single)</th>
             </tr>
             <tr>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col">mIoU</th><th scope="col">R1@0.5</th>
-              <th scope="col" class="average">mIoU</th><th scope="col" class="average">R1@0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col">mIoU</th><th scope="col">R1@<wbr>0.5</th>
+              <th scope="col" class="average">mIoU</th><th scope="col" class="average">R1@<wbr>0.5</th>
             </tr>
           </thead>
           <tbody>
             <tr class="table-group"><th colspan="24" scope="rowgroup">Detection Base</th></tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">Moment-DETR</th>
-              <td>46.9</td><td>44.4</td>
-              <td>25.5</td><td>15.8</td>
-              <td>40.8</td><td>29.9</td>
-              <td>60.3</td><td>65.7</td>
-              <td>41.9</td><td>37.3</td>
-              <td>27.0</td><td>24.2</td>
-              <td>47.0</td><td>47.9</td>
-              <td>22.4</td><td>20.9</td>
-              <td>29.0</td><td>29.4</td>
-              <td>37.5</td><td>38.2</td>
-              <td class="average">37.8</td><td class="average">35.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 46.9, R1@0.5 44.4"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>46.9</span><span>44.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 25.5, R1@0.5 15.8"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>25.5</span><span>15.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 40.8, R1@0.5 29.9"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>40.8</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.3, R1@0.5 65.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.3</span><span>65.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 41.9, R1@0.5 37.3"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>41.9</span><span>37.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 27.0, R1@0.5 24.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>27.0</span><span>24.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 47.0, R1@0.5 47.9"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>47.0</span><span>47.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 22.4, R1@0.5 20.9"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>22.4</span><span>20.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 29.0, R1@0.5 29.4"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>29.0</span><span>29.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 37.5, R1@0.5 38.2"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>37.5</span><span>38.2</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 37.8, R1@0.5 35.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>37.8</span><span>35.4</span></span></td>
             </tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">CG-DETR</th>
-              <td>46.0</td><td>45.0</td>
-              <td>26.4</td><td>16.7</td>
-              <td>38.1</td><td>28.1</td>
-              <td>59.9</td><td>64.0</td>
-              <td>42.1</td><td>37.4</td>
-              <td>28.1</td><td>25.2</td>
-              <td>48.2</td><td>49.3</td>
-              <td>24.4</td><td>23.3</td>
-              <td>31.2</td><td>32.2</td>
-              <td>38.5</td><td>36.0</td>
-              <td class="average">38.3</td><td class="average">35.7</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 46.0, R1@0.5 45.0"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>46.0</span><span>45.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 26.4, R1@0.5 16.7"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>26.4</span><span>16.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 38.1, R1@0.5 28.1"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>38.1</span><span>28.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 59.9, R1@0.5 64.0"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>59.9</span><span>64.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 42.1, R1@0.5 37.4"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>42.1</span><span>37.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 28.1, R1@0.5 25.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>28.1</span><span>25.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 48.2, R1@0.5 49.3"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>48.2</span><span>49.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 24.4, R1@0.5 23.3"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>24.4</span><span>23.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 31.2, R1@0.5 32.2"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>31.2</span><span>32.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 38.5, R1@0.5 36.0"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>38.5</span><span>36.0</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 38.3, R1@0.5 35.7"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>38.3</span><span>35.7</span></span></td>
             </tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">EaTR</th>
-              <td>48.7</td><td>47.8</td>
-              <td>27.2</td><td>17.7</td>
-              <td>39.2</td><td>27.4</td>
-              <td>60.3</td><td>65.2</td>
-              <td>42.9</td><td>40.0</td>
-              <td>29.2</td><td>26.5</td>
-              <td>47.5</td><td>49.5</td>
-              <td>24.0</td><td>23.1</td>
-              <td>30.5</td><td>30.9</td>
-              <td>38.5</td><td>37.0</td>
-              <td class="average">38.8</td><td class="average">36.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 48.7, R1@0.5 47.8"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>48.7</span><span>47.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 27.2, R1@0.5 17.7"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>27.2</span><span>17.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 39.2, R1@0.5 27.4"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>39.2</span><span>27.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.3, R1@0.5 65.2"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.3</span><span>65.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 42.9, R1@0.5 40.0"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>42.9</span><span>40.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 29.2, R1@0.5 26.5"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>29.2</span><span>26.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 47.5, R1@0.5 49.5"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>47.5</span><span>49.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 24.0, R1@0.5 23.1"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>24.0</span><span>23.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 30.5, R1@0.5 30.9"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>30.5</span><span>30.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 38.5, R1@0.5 37.0"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>38.5</span><span>37.0</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 38.8, R1@0.5 36.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>38.8</span><span>36.5</span></span></td>
             </tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">FlashVTG</th>
-              <td>46.4</td><td>41.6</td>
-              <td>19.7</td><td>2.4</td>
-              <td>41.6</td><td>32.9</td>
-              <td>60.3</td><td>64.5</td>
-              <td>43.3</td><td>40.9</td>
-              <td>26.0</td><td>22.5</td>
-              <td>46.8</td><td>48.2</td>
-              <td>21.1</td><td>20.0</td>
-              <td>25.5</td><td>23.1</td>
-              <td>37.8</td><td>38.7</td>
-              <td class="average">36.9</td><td class="average">33.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 46.4, R1@0.5 41.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>46.4</span><span>41.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 19.7, R1@0.5 2.4"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>19.7</span><span>2.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 41.6, R1@0.5 32.9"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>41.6</span><span>32.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.3, R1@0.5 64.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.3</span><span>64.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 43.3, R1@0.5 40.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>43.3</span><span>40.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 26.0, R1@0.5 22.5"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>26.0</span><span>22.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 46.8, R1@0.5 48.2"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>46.8</span><span>48.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 21.1, R1@0.5 20.0"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>21.1</span><span>20.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 25.5, R1@0.5 23.1"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>25.5</span><span>23.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 37.8, R1@0.5 38.7"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>37.8</span><span>38.7</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 36.9, R1@0.5 33.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>36.9</span><span>33.5</span></span></td>
             </tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">GMR</th>
-              <td>46.4</td><td>42.8</td>
-              <td>15.4</td><td>3.9</td>
-              <td>42.6</td><td>30.5</td>
-              <td>60.3</td><td>65.4</td>
-              <td>44.6</td><td>41.1</td>
-              <td>26.4</td><td>24.4</td>
-              <td>44.6</td><td>46.7</td>
-              <td>19.5</td><td>19.7</td>
-              <td>24.8</td><td>24.7</td>
-              <td>36.6</td><td>35.5</td>
-              <td class="average">36.1</td><td class="average">33.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 46.4, R1@0.5 42.8"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>46.4</span><span>42.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 15.4, R1@0.5 3.9"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>15.4</span><span>3.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 42.6, R1@0.5 30.5"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>42.6</span><span>30.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.3, R1@0.5 65.4"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.3</span><span>65.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 44.6, R1@0.5 41.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>44.6</span><span>41.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 26.4, R1@0.5 24.4"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>26.4</span><span>24.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 44.6, R1@0.5 46.7"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>44.6</span><span>46.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 19.5, R1@0.5 19.7"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>19.5</span><span>19.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 24.8, R1@0.5 24.7"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>24.8</span><span>24.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 36.6, R1@0.5 35.5"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>36.6</span><span>35.5</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 36.1, R1@0.5 33.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>36.1</span><span>33.5</span></span></td>
             </tr>
           </tbody>
           <tbody>
             <tr class="table-group"><th colspan="24" scope="rowgroup">LLM Base</th></tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">GPT-6.1-Terra</th>
-              <td>62.5</td><td>62.5</td>
-              <td>18.3</td><td>3.6</td>
-              <td>40.0</td><td>35.3</td>
-              <td>33.0</td><td>18.9</td>
-              <td>34.3</td><td>31.3</td>
-              <td>64.0</td><td>73.5</td>
-              <td>67.9</td><td>71.6</td>
-              <td>52.3</td><td>59.0</td>
-              <td>37.5</td><td>38.9</td>
-              <td>30.4</td><td>31.1</td>
-              <td class="average">44.0</td><td class="average">42.6</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 62.5, R1@0.5 62.5"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>62.5</span><span>62.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 18.3, R1@0.5 3.6"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>18.3</span><span>3.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 40.0, R1@0.5 35.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>40.0</span><span>35.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 33.0, R1@0.5 18.9"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>33.0</span><span>18.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 34.3, R1@0.5 31.3"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>34.3</span><span>31.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 64.0, R1@0.5 73.5"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>64.0</span><span>73.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 67.9, R1@0.5 71.6"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>67.9</span><span>71.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 52.3, R1@0.5 59.0"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>52.3</span><span>59.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 37.5, R1@0.5 38.9"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>37.5</span><span>38.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 30.4, R1@0.5 31.1"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>30.4</span><span>31.1</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 44.0, R1@0.5 42.6"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>44.0</span><span>42.6</span></span></td>
             </tr>
             <tr>
               <td class="size-column">—</td><th class="model-column" scope="row">Gemini-3.8-Flash</th>
-              <td>54.0</td><td>56.2</td>
-              <td>20.7</td><td>5.5</td>
-              <td>41.2</td><td>29.4</td>
-              <td>32.9</td><td>21.6</td>
-              <td>27.2</td><td>22.9</td>
-              <td>60.8</td><td>68.8</td>
-              <td>65.8</td><td>69.0</td>
-              <td>56.3</td><td>62.9</td>
-              <td>35.6</td><td>36.3</td>
-              <td>29.6</td><td>26.7</td>
-              <td class="average">42.4</td><td class="average">39.9</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 54.0, R1@0.5 56.2"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>54.0</span><span>56.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 20.7, R1@0.5 5.5"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>20.7</span><span>5.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 41.2, R1@0.5 29.4"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>41.2</span><span>29.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 32.9, R1@0.5 21.6"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>32.9</span><span>21.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 27.2, R1@0.5 22.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>27.2</span><span>22.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 60.8, R1@0.5 68.8"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>60.8</span><span>68.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 65.8, R1@0.5 69.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>65.8</span><span>69.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 56.3, R1@0.5 62.9"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>56.3</span><span>62.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.6, R1@0.5 36.3"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.6</span><span>36.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 29.6, R1@0.5 26.7"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>29.6</span><span>26.7</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 42.4, R1@0.5 39.9"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>42.4</span><span>39.9</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3-VL-30B-A3B</th>
-              <td>56.7</td><td>62.2</td>
-              <td>10.4</td><td>3.5</td>
-              <td>33.9</td><td>26.8</td>
-              <td>30.1</td><td>25.7</td>
-              <td>32.1</td><td>29.9</td>
-              <td>49.7</td><td>54.1</td>
-              <td>60.3</td><td>66.7</td>
-              <td>33.9</td><td>34.8</td>
-              <td>35.0</td><td>36.0</td>
-              <td>32.3</td><td>28.5</td>
-              <td class="average">37.4</td><td class="average">36.8</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 56.7, R1@0.5 62.2"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>56.7</span><span>62.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 10.4, R1@0.5 3.5"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>10.4</span><span>3.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 33.9, R1@0.5 26.8"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>33.9</span><span>26.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 30.1, R1@0.5 25.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>30.1</span><span>25.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 32.1, R1@0.5 29.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>32.1</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 49.7, R1@0.5 54.1"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>49.7</span><span>54.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 60.3, R1@0.5 66.7"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>60.3</span><span>66.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 33.9, R1@0.5 34.8"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>33.9</span><span>34.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.0, R1@0.5 36.0"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.0</span><span>36.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 32.3, R1@0.5 28.5"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>32.3</span><span>28.5</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 37.4, R1@0.5 36.8"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>37.4</span><span>36.8</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.5-27B</th>
-              <td><strong>64.3</strong></td><td><strong>73.8</strong></td>
-              <td>14.0</td><td>5.3</td>
-              <td>43.1</td><td>42.1</td>
-              <td>36.6</td><td>30.2</td>
-              <td>33.8</td><td>31.1</td>
-              <td>54.3</td><td>58.2</td>
-              <td>65.2</td><td>70.9</td>
-              <td>42.2</td><td>42.2</td>
-              <td>38.6</td><td>39.8</td>
-              <td>33.0</td><td>29.0</td>
-              <td class="average">42.5</td><td class="average">42.3</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 64.3, R1@0.5 73.8"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span><strong>64.3</strong></span><span><strong>73.8</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 14.0, R1@0.5 5.3"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>14.0</span><span>5.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 43.1, R1@0.5 42.1"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>43.1</span><span>42.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 36.6, R1@0.5 30.2"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>36.6</span><span>30.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 33.8, R1@0.5 31.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>33.8</span><span>31.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 54.3, R1@0.5 58.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>54.3</span><span>58.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 65.2, R1@0.5 70.9"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>65.2</span><span>70.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 42.2, R1@0.5 42.2"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>42.2</span><span>42.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 38.6, R1@0.5 39.8"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>38.6</span><span>39.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 33.0, R1@0.5 29.0"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>33.0</span><span>29.0</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 42.5, R1@0.5 42.3"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>42.5</span><span>42.3</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.6-27B</th>
-              <td>60.4</td><td>67.8</td>
-              <td>14.8</td><td>6.8</td>
-              <td>42.6</td><td>39.0</td>
-              <td>44.7</td><td>42.7</td>
-              <td>39.9</td><td>38.0</td>
-              <td>52.9</td><td>56.5</td>
-              <td>63.3</td><td>68.3</td>
-              <td>43.6</td><td>44.5</td>
-              <td>37.8</td><td>39.1</td>
-              <td>35.1</td><td>32.8</td>
-              <td class="average">43.5</td><td class="average">43.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 60.4, R1@0.5 67.8"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>60.4</span><span>67.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 14.8, R1@0.5 6.8"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>14.8</span><span>6.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 42.6, R1@0.5 39.0"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>42.6</span><span>39.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 44.7, R1@0.5 42.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>44.7</span><span>42.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 39.9, R1@0.5 38.0"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>39.9</span><span>38.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 52.9, R1@0.5 56.5"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>52.9</span><span>56.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 63.3, R1@0.5 68.3"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>63.3</span><span>68.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 43.6, R1@0.5 44.5"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>43.6</span><span>44.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 37.8, R1@0.5 39.1"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>37.8</span><span>39.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 35.1, R1@0.5 32.8"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>35.1</span><span>32.8</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 43.5, R1@0.5 43.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>43.5</span><span>43.5</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.8-27B</th>
-              <td>63.1</td><td>71.6</td>
-              <td>13.1</td><td>6.3</td>
-              <td><strong>45.9</strong></td><td><strong>43.3</strong></td>
-              <td>33.8</td><td>30.6</td>
-              <td>38.5</td><td>36.5</td>
-              <td>51.7</td><td>55.2</td>
-              <td>63.9</td><td>70.2</td>
-              <td>41.8</td><td>43.6</td>
-              <td>35.6</td><td>36.2</td>
-              <td>33.2</td><td>31.0</td>
-              <td class="average">42.1</td><td class="average">42.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 63.1, R1@0.5 71.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>63.1</span><span>71.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 13.1, R1@0.5 6.3"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>13.1</span><span>6.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 45.9, R1@0.5 43.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span><strong>45.9</strong></span><span><strong>43.3</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 33.8, R1@0.5 30.6"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>33.8</span><span>30.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 38.5, R1@0.5 36.5"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>38.5</span><span>36.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 51.7, R1@0.5 55.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>51.7</span><span>55.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 63.9, R1@0.5 70.2"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>63.9</span><span>70.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 41.8, R1@0.5 43.6"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>41.8</span><span>43.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.6, R1@0.5 36.2"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.6</span><span>36.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 33.2, R1@0.5 31.0"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>33.2</span><span>31.0</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 42.1, R1@0.5 42.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>42.1</span><span>42.4</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Molmo2-8B</th>
-              <td>54.0</td><td>59.4</td>
-              <td>7.3</td><td>1.8</td>
-              <td>33.8</td><td>28.7</td>
-              <td>32.6</td><td>28.7</td>
-              <td>30.1</td><td>27.2</td>
-              <td>46.2</td><td>49.3</td>
-              <td>61.3</td><td>67.8</td>
-              <td>34.0</td><td>32.2</td>
-              <td>30.1</td><td>30.4</td>
-              <td>32.1</td><td>28.5</td>
-              <td class="average">36.2</td><td class="average">35.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 54.0, R1@0.5 59.4"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>54.0</span><span>59.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 7.3, R1@0.5 1.8"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>7.3</span><span>1.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 33.8, R1@0.5 28.7"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>33.8</span><span>28.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 32.6, R1@0.5 28.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>32.6</span><span>28.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 30.1, R1@0.5 27.2"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>30.1</span><span>27.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 46.2, R1@0.5 49.3"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>46.2</span><span>49.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 61.3, R1@0.5 67.8"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>61.3</span><span>67.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 34.0, R1@0.5 32.2"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>34.0</span><span>32.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 30.1, R1@0.5 30.4"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>30.1</span><span>30.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 32.1, R1@0.5 28.5"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>32.1</span><span>28.5</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 36.2, R1@0.5 35.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>36.2</span><span>35.4</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">InternVL3.5-8B</th>
-              <td>31.6</td><td>25.0</td>
-              <td>4.0</td><td>0.2</td>
-              <td>25.7</td><td>14.6</td>
-              <td>15.9</td><td>9.1</td>
-              <td>24.8</td><td>19.9</td>
-              <td>29.4</td><td>27.4</td>
-              <td>40.3</td><td>41.1</td>
-              <td>20.2</td><td>16.6</td>
-              <td>18.6</td><td>15.2</td>
-              <td>13.7</td><td>7.4</td>
-              <td class="average">22.4</td><td class="average">17.6</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 31.6, R1@0.5 25.0"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>31.6</span><span>25.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 4.0, R1@0.5 0.2"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>4.0</span><span>0.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 25.7, R1@0.5 14.6"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>25.7</span><span>14.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 15.9, R1@0.5 9.1"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>15.9</span><span>9.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 24.8, R1@0.5 19.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>24.8</span><span>19.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 29.4, R1@0.5 27.4"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>29.4</span><span>27.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 40.3, R1@0.5 41.1"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>40.3</span><span>41.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 20.2, R1@0.5 16.6"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>20.2</span><span>16.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 18.6, R1@0.5 15.2"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>18.6</span><span>15.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 13.7, R1@0.5 7.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>13.7</span><span>7.4</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 22.4, R1@0.5 17.6"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>22.4</span><span>17.6</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">TimeLens2-8B</th>
-              <td>54.0</td><td>55.6</td>
-              <td>10.8</td><td>4.4</td>
-              <td>43.4</td><td>37.2</td>
-              <td>35.5</td><td>28.2</td>
-              <td>38.8</td><td>36.2</td>
-              <td><strong>56.1</strong></td><td><strong>59.9</strong></td>
-              <td><strong>68.9</strong></td><td><strong>75.0</strong></td>
-              <td>44.6</td><td>45.9</td>
-              <td>35.2</td><td>35.2</td>
-              <td>34.4</td><td>31.3</td>
-              <td class="average">42.2</td><td class="average">40.9</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 54.0, R1@0.5 55.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>54.0</span><span>55.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 10.8, R1@0.5 4.4"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>10.8</span><span>4.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 43.4, R1@0.5 37.2"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>43.4</span><span>37.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 35.5, R1@0.5 28.2"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>35.5</span><span>28.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 38.8, R1@0.5 36.2"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>38.8</span><span>36.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 56.1, R1@0.5 59.9"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span><strong>56.1</strong></span><span><strong>59.9</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 68.9, R1@0.5 75.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span><strong>68.9</strong></span><span><strong>75.0</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 44.6, R1@0.5 45.9"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>44.6</span><span>45.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.2, R1@0.5 35.2"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.2</span><span>35.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 34.4, R1@0.5 31.3"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>34.4</span><span>31.3</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 42.2, R1@0.5 40.9"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>42.2</span><span>40.9</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">Qwen3.5-9B</th>
-              <td>48.4</td><td>55.6</td>
-              <td>11.5</td><td>5.0</td>
-              <td>34.8</td><td>31.1</td>
-              <td>17.8</td><td>13.2</td>
-              <td>24.5</td><td>22.2</td>
-              <td>50.0</td><td>54.1</td>
-              <td>63.2</td><td>69.4</td>
-              <td>43.9</td><td>45.6</td>
-              <td>35.1</td><td>36.5</td>
-              <td>26.7</td><td>22.3</td>
-              <td class="average">35.6</td><td class="average">35.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 48.4, R1@0.5 55.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>48.4</span><span>55.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 11.5, R1@0.5 5.0"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>11.5</span><span>5.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 34.8, R1@0.5 31.1"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>34.8</span><span>31.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 17.8, R1@0.5 13.2"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>17.8</span><span>13.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 24.5, R1@0.5 22.2"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>24.5</span><span>22.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 50.0, R1@0.5 54.1"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>50.0</span><span>54.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 63.2, R1@0.5 69.4"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>63.2</span><span>69.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 43.9, R1@0.5 45.6"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>43.9</span><span>45.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.1, R1@0.5 36.5"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.1</span><span>36.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 26.7, R1@0.5 22.3"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>26.7</span><span>22.3</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 35.6, R1@0.5 35.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>35.6</span><span>35.5</span></span></td>
             </tr>
             <tr>
               <td class="size-column">≥7B</td><th class="model-column" scope="row">MiMo-V2.6-9B</th>
-              <td>57.2</td><td>62.5</td>
-              <td>6.5</td><td>2.0</td>
-              <td>32.3</td><td>29.9</td>
-              <td>26.0</td><td>25.5</td>
-              <td>29.2</td><td>29.9</td>
-              <td>45.2</td><td>47.2</td>
-              <td>61.2</td><td>66.5</td>
-              <td>32.4</td><td>31.2</td>
-              <td>28.5</td><td>27.1</td>
-              <td>23.8</td><td>20.8</td>
-              <td class="average">34.2</td><td class="average">34.3</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 57.2, R1@0.5 62.5"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>57.2</span><span>62.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 6.5, R1@0.5 2.0"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>6.5</span><span>2.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 32.3, R1@0.5 29.9"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>32.3</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 26.0, R1@0.5 25.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>26.0</span><span>25.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 29.2, R1@0.5 29.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>29.2</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 45.2, R1@0.5 47.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>45.2</span><span>47.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 61.2, R1@0.5 66.5"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>61.2</span><span>66.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 32.4, R1@0.5 31.2"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>32.4</span><span>31.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 28.5, R1@0.5 27.1"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>28.5</span><span>27.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 23.8, R1@0.5 20.8"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>23.8</span><span>20.8</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 34.2, R1@0.5 34.3"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>34.2</span><span>34.3</span></span></td>
             </tr>
             <tr>
               <td class="size-column">4B</td><th class="model-column" scope="row">InternVL3.5-4B</th>
-              <td>27.6</td><td>20.3</td>
-              <td>2.5</td><td>0.4</td>
-              <td>23.9</td><td>19.5</td>
-              <td>13.5</td><td>10.3</td>
-              <td>25.7</td><td>21.7</td>
-              <td>29.0</td><td>26.0</td>
-              <td>40.4</td><td>41.1</td>
-              <td>18.6</td><td>15.0</td>
-              <td>15.7</td><td>11.7</td>
-              <td>14.1</td><td>8.7</td>
-              <td class="average">21.1</td><td class="average">17.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 27.6, R1@0.5 20.3"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>27.6</span><span>20.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 2.5, R1@0.5 0.4"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>2.5</span><span>0.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 23.9, R1@0.5 19.5"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>23.9</span><span>19.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 13.5, R1@0.5 10.3"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>13.5</span><span>10.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 25.7, R1@0.5 21.7"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>25.7</span><span>21.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 29.0, R1@0.5 26.0"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>29.0</span><span>26.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 40.4, R1@0.5 41.1"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>40.4</span><span>41.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 18.6, R1@0.5 15.0"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>18.6</span><span>15.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 15.7, R1@0.5 11.7"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>15.7</span><span>11.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 14.1, R1@0.5 8.7"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>14.1</span><span>8.7</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 21.1, R1@0.5 17.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>21.1</span><span>17.5</span></span></td>
             </tr>
             <tr>
               <td class="size-column">4B</td><th class="model-column" scope="row">Qwen3-VL-4B</th>
-              <td>39.7</td><td>40.0</td>
-              <td>6.3</td><td>1.3</td>
-              <td>37.2</td><td>29.3</td>
-              <td>31.0</td><td>30.2</td>
-              <td>29.7</td><td>29.1</td>
-              <td>44.2</td><td>46.4</td>
-              <td>56.6</td><td>61.3</td>
-              <td>32.8</td><td>33.1</td>
-              <td>29.6</td><td>29.0</td>
-              <td>31.9</td><td>28.8</td>
-              <td class="average">33.9</td><td class="average">32.8</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 39.7, R1@0.5 40.0"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>39.7</span><span>40.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 6.3, R1@0.5 1.3"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>6.3</span><span>1.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 37.2, R1@0.5 29.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>37.2</span><span>29.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 31.0, R1@0.5 30.2"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>31.0</span><span>30.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 29.7, R1@0.5 29.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>29.7</span><span>29.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 44.2, R1@0.5 46.4"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>44.2</span><span>46.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 56.6, R1@0.5 61.3"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>56.6</span><span>61.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 32.8, R1@0.5 33.1"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>32.8</span><span>33.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 29.6, R1@0.5 29.0"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>29.6</span><span>29.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 31.9, R1@0.5 28.8"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>31.9</span><span>28.8</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 33.9, R1@0.5 32.8"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>33.9</span><span>32.8</span></span></td>
             </tr>
             <tr>
               <td class="size-column">4B</td><th class="model-column" scope="row">Molmo2-4B</th>
-              <td>54.3</td><td>58.4</td>
-              <td>7.5</td><td>0.9</td>
-              <td>34.3</td><td>32.3</td>
-              <td>26.6</td><td>21.8</td>
-              <td>27.9</td><td>25.6</td>
-              <td>44.3</td><td>47.2</td>
-              <td>60.2</td><td>66.8</td>
-              <td>35.3</td><td>34.3</td>
-              <td>26.9</td><td>27.3</td>
-              <td>24.2</td><td>18.1</td>
-              <td class="average">34.2</td><td class="average">33.3</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 54.3, R1@0.5 58.4"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>54.3</span><span>58.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 7.5, R1@0.5 0.9"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>7.5</span><span>0.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 34.3, R1@0.5 32.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>34.3</span><span>32.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 26.6, R1@0.5 21.8"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>26.6</span><span>21.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 27.9, R1@0.5 25.6"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>27.9</span><span>25.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 44.3, R1@0.5 47.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>44.3</span><span>47.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 60.2, R1@0.5 66.8"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>60.2</span><span>66.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 35.3, R1@0.5 34.3"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>35.3</span><span>34.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 26.9, R1@0.5 27.3"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>26.9</span><span>27.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 24.2, R1@0.5 18.1"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>24.2</span><span>18.1</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 34.2, R1@0.5 33.3"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>34.2</span><span>33.3</span></span></td>
             </tr>
             <tr>
               <td class="size-column">4B</td><th class="model-column" scope="row">TimeLens2-4B</th>
-              <td>55.7</td><td>58.1</td>
-              <td>9.2</td><td>2.4</td>
-              <td>43.6</td><td>42.1</td>
-              <td>35.9</td><td>31.1</td>
-              <td>38.6</td><td>35.9</td>
-              <td>55.2</td><td>58.6</td>
-              <td>68.7</td><td>74.5</td>
-              <td>43.8</td><td>44.5</td>
-              <td>34.9</td><td>34.4</td>
-              <td>31.7</td><td>27.3</td>
-              <td class="average">41.7</td><td class="average">40.9</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 55.7, R1@0.5 58.1"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>55.7</span><span>58.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 9.2, R1@0.5 2.4"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>9.2</span><span>2.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 43.6, R1@0.5 42.1"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>43.6</span><span>42.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 35.9, R1@0.5 31.1"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>35.9</span><span>31.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 38.6, R1@0.5 35.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>38.6</span><span>35.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 55.2, R1@0.5 58.6"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>55.2</span><span>58.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 68.7, R1@0.5 74.5"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>68.7</span><span>74.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 43.8, R1@0.5 44.5"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>43.8</span><span>44.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 34.9, R1@0.5 34.4"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>34.9</span><span>34.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 31.7, R1@0.5 27.3"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>31.7</span><span>27.3</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 41.7, R1@0.5 40.9"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>41.7</span><span>40.9</span></span></td>
             </tr>
             <tr>
               <td class="size-column">4B</td><th class="model-column" scope="row">Qwen3.5-4B Base</th>
-              <td>58.9</td><td>66.9</td>
-              <td>10.1</td><td>3.3</td>
-              <td>40.9</td><td>39.0</td>
-              <td>25.7</td><td>19.9</td>
-              <td>27.9</td><td>26.1</td>
-              <td>49.9</td><td>52.9</td>
-              <td>63.5</td><td>68.9</td>
-              <td>39.7</td><td>40.1</td>
-              <td>35.5</td><td>35.6</td>
-              <td>29.3</td><td>25.6</td>
-              <td class="average">38.1</td><td class="average">37.8</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 58.9, R1@0.5 66.9"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>58.9</span><span>66.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 10.1, R1@0.5 3.3"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>10.1</span><span>3.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 40.9, R1@0.5 39.0"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>40.9</span><span>39.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 25.7, R1@0.5 19.9"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>25.7</span><span>19.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 27.9, R1@0.5 26.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>27.9</span><span>26.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 49.9, R1@0.5 52.9"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>49.9</span><span>52.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 63.5, R1@0.5 68.9"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>63.5</span><span>68.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 39.7, R1@0.5 40.1"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>39.7</span><span>40.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 35.5, R1@0.5 35.6"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>35.5</span><span>35.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 29.3, R1@0.5 25.6"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>29.3</span><span>25.6</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 38.1, R1@0.5 37.8"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>38.1</span><span>37.8</span></span></td>
             </tr>
             <tr class="gam-row">
               <td class="size-column">4B</td><th class="model-column" scope="row">GAM 4B</th>
-              <td>52.6</td><td>54.7</td>
-              <td><strong>31.5</strong></td><td><strong>26.8</strong></td>
-              <td>40.8</td><td>34.8</td>
-              <td><strong>60.8</strong></td><td><strong>65.9</strong></td>
-              <td>38.7</td><td>33.2</td>
-              <td>44.8</td><td>46.1</td>
-              <td>62.2</td><td>66.6</td>
-              <td><strong>54.0</strong></td><td><strong>58.4</strong></td>
-              <td><strong>43.7</strong></td><td><strong>47.2</strong></td>
-              <td><strong>48.3</strong></td><td><strong>48.4</strong></td>
-              <td class="average">47.8</td><td class="average"><strong>48.2</strong></td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 52.6, R1@0.5 54.7"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>52.6</span><span>54.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 31.5, R1@0.5 26.8"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span><strong>31.5</strong></span><span><strong>26.8</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 40.8, R1@0.5 34.8"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>40.8</span><span>34.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.8, R1@0.5 65.9"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span><strong>60.8</strong></span><span><strong>65.9</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 38.7, R1@0.5 33.2"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>38.7</span><span>33.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 44.8, R1@0.5 46.1"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>44.8</span><span>46.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 62.2, R1@0.5 66.6"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>62.2</span><span>66.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 54.0, R1@0.5 58.4"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span><strong>54.0</strong></span><span><strong>58.4</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 43.7, R1@0.5 47.2"><span class="benchmark-name">COIN</span><span class="metric-pair"><span><strong>43.7</strong></span><span><strong>47.2</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 48.3, R1@0.5 48.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span><strong>48.3</strong></span><span><strong>48.4</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 47.8, R1@0.5 48.2"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>47.8</span><span><strong>48.2</strong></span></span></td>
             </tr>
             <tr class="delta-row">
               <td class="size-column">4B</td><th class="model-column" scope="row">Δ vs. Base</th>
-              <td>-6.3</td><td>-12.2</td>
-              <td>+21.4</td><td>+23.5</td>
-              <td>-0.1</td><td>-4.3</td>
-              <td>+35.1</td><td>+46.1</td>
-              <td>+10.8</td><td>+7.1</td>
-              <td>-5.1</td><td>-6.8</td>
-              <td>-1.3</td><td>-2.3</td>
-              <td>+14.3</td><td>+18.3</td>
-              <td>+8.2</td><td>+11.5</td>
-              <td>+19.0</td><td>+22.8</td>
-              <td class="average">+9.6</td><td class="average">+10.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU -6.3, R1@0.5 -12.2"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>-6.3</span><span>-12.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU +21.4, R1@0.5 +23.5"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>+21.4</span><span>+23.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU -0.1, R1@0.5 -4.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>-0.1</span><span>-4.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU +35.1, R1@0.5 +46.1"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>+35.1</span><span>+46.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU +10.8, R1@0.5 +7.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>+10.8</span><span>+7.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU -5.1, R1@0.5 -6.8"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>-5.1</span><span>-6.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU -1.3, R1@0.5 -2.3"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>-1.3</span><span>-2.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU +14.3, R1@0.5 +18.3"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>+14.3</span><span>+18.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU +8.2, R1@0.5 +11.5"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>+8.2</span><span>+11.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU +19.0, R1@0.5 +22.8"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>+19.0</span><span>+22.8</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU +9.6, R1@0.5 +10.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>+9.6</span><span>+10.4</span></span></td>
             </tr>
             <tr>
               <td class="size-column">2B</td><th class="model-column" scope="row">Marlin-2B</th>
-              <td>20.1</td><td>10.6</td>
-              <td>8.5</td><td>6.6</td>
-              <td>34.3</td><td>25.0</td>
-              <td>15.3</td><td>8.1</td>
-              <td>18.0</td><td>12.7</td>
-              <td>34.6</td><td>35.6</td>
-              <td>44.7</td><td>46.5</td>
-              <td>20.3</td><td>18.7</td>
-              <td>21.0</td><td>19.5</td>
-              <td>16.5</td><td>10.4</td>
-              <td class="average">23.3</td><td class="average">19.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 20.1, R1@0.5 10.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>20.1</span><span>10.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 8.5, R1@0.5 6.6"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>8.5</span><span>6.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 34.3, R1@0.5 25.0"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>34.3</span><span>25.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 15.3, R1@0.5 8.1"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>15.3</span><span>8.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 18.0, R1@0.5 12.7"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>18.0</span><span>12.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 34.6, R1@0.5 35.6"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>34.6</span><span>35.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 44.7, R1@0.5 46.5"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>44.7</span><span>46.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 20.3, R1@0.5 18.7"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>20.3</span><span>18.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 21.0, R1@0.5 19.5"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>21.0</span><span>19.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 16.5, R1@0.5 10.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>16.5</span><span>10.4</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 23.3, R1@0.5 19.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>23.3</span><span>19.4</span></span></td>
             </tr>
             <tr>
               <td class="size-column">2B</td><th class="model-column" scope="row">Qwen3-VL-2B</th>
-              <td>31.9</td><td>30.3</td>
-              <td>4.6</td><td>0.9</td>
-              <td>37.4</td><td>29.9</td>
-              <td>25.3</td><td>23.5</td>
-              <td>24.1</td><td>20.9</td>
-              <td>39.2</td><td>39.1</td>
-              <td>54.1</td><td>57.4</td>
-              <td>30.1</td><td>27.6</td>
-              <td>25.9</td><td>24.0</td>
-              <td>26.8</td><td>24.3</td>
-              <td class="average">29.9</td><td class="average">27.8</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 31.9, R1@0.5 30.3"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>31.9</span><span>30.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 4.6, R1@0.5 0.9"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>4.6</span><span>0.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 37.4, R1@0.5 29.9"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>37.4</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 25.3, R1@0.5 23.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>25.3</span><span>23.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 24.1, R1@0.5 20.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>24.1</span><span>20.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 39.2, R1@0.5 39.1"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>39.2</span><span>39.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 54.1, R1@0.5 57.4"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>54.1</span><span>57.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 30.1, R1@0.5 27.6"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>30.1</span><span>27.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 25.9, R1@0.5 24.0"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>25.9</span><span>24.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 26.8, R1@0.5 24.3"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>26.8</span><span>24.3</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 29.9, R1@0.5 27.8"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>29.9</span><span>27.8</span></span></td>
             </tr>
             <tr>
               <td class="size-column">2B</td><th class="model-column" scope="row">TimeLens2-2B</th>
-              <td>38.7</td><td>38.1</td>
-              <td>8.0</td><td>2.2</td>
-              <td>41.4</td><td>34.8</td>
-              <td>37.8</td><td>32.6</td>
-              <td>35.1</td><td>31.6</td>
-              <td>47.7</td><td>50.2</td>
-              <td>65.6</td><td>71.3</td>
-              <td>37.9</td><td>37.2</td>
-              <td>27.9</td><td>24.9</td>
-              <td>32.9</td><td>29.3</td>
-              <td class="average">37.3</td><td class="average">35.2</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 38.7, R1@0.5 38.1"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>38.7</span><span>38.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 8.0, R1@0.5 2.2"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>8.0</span><span>2.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 41.4, R1@0.5 34.8"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>41.4</span><span>34.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 37.8, R1@0.5 32.6"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>37.8</span><span>32.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 35.1, R1@0.5 31.6"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>35.1</span><span>31.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 47.7, R1@0.5 50.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>47.7</span><span>50.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 65.6, R1@0.5 71.3"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>65.6</span><span>71.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 37.9, R1@0.5 37.2"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>37.9</span><span>37.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 27.9, R1@0.5 24.9"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>27.9</span><span>24.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 32.9, R1@0.5 29.3"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>32.9</span><span>29.3</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 37.3, R1@0.5 35.2"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>37.3</span><span>35.2</span></span></td>
             </tr>
             <tr>
               <td class="size-column">2B</td><th class="model-column" scope="row">Qwen3.5-2B Base</th>
-              <td>38.2</td><td>39.7</td>
-              <td>6.4</td><td>2.2</td>
-              <td>38.1</td><td>34.2</td>
-              <td>31.2</td><td>28.7</td>
-              <td>25.4</td><td>23.1</td>
-              <td>36.9</td><td>38.6</td>
-              <td>48.9</td><td>51.9</td>
-              <td>28.5</td><td>26.7</td>
-              <td>28.4</td><td>26.6</td>
-              <td>30.6</td><td>27.1</td>
-              <td class="average">31.3</td><td class="average">29.9</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 38.2, R1@0.5 39.7"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>38.2</span><span>39.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 6.4, R1@0.5 2.2"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>6.4</span><span>2.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 38.1, R1@0.5 34.2"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>38.1</span><span>34.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 31.2, R1@0.5 28.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>31.2</span><span>28.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 25.4, R1@0.5 23.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>25.4</span><span>23.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 36.9, R1@0.5 38.6"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>36.9</span><span>38.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 48.9, R1@0.5 51.9"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>48.9</span><span>51.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 28.5, R1@0.5 26.7"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>28.5</span><span>26.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 28.4, R1@0.5 26.6"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>28.4</span><span>26.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 30.6, R1@0.5 27.1"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>30.6</span><span>27.1</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 31.3, R1@0.5 29.9"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>31.3</span><span>29.9</span></span></td>
             </tr>
             <tr class="gam-row">
               <td class="size-column">2B</td><th class="model-column" scope="row">GAM 2B</th>
-              <td>51.4</td><td>50.9</td>
-              <td>27.7</td><td>21.3</td>
-              <td>40.9</td><td>33.5</td>
-              <td>59.8</td><td>65.0</td>
-              <td>41.4</td><td>36.2</td>
-              <td>41.2</td><td>41.4</td>
-              <td>60.9</td><td>64.8</td>
-              <td>47.6</td><td>50.5</td>
-              <td>41.2</td><td>44.5</td>
-              <td>46.8</td><td>46.4</td>
-              <td class="average">45.9</td><td class="average">45.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 51.4, R1@0.5 50.9"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>51.4</span><span>50.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 27.7, R1@0.5 21.3"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>27.7</span><span>21.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 40.9, R1@0.5 33.5"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>40.9</span><span>33.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 59.8, R1@0.5 65.0"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>59.8</span><span>65.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 41.4, R1@0.5 36.2"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>41.4</span><span>36.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 41.2, R1@0.5 41.4"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>41.2</span><span>41.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 60.9, R1@0.5 64.8"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>60.9</span><span>64.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 47.6, R1@0.5 50.5"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>47.6</span><span>50.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 41.2, R1@0.5 44.5"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>41.2</span><span>44.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 46.8, R1@0.5 46.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>46.8</span><span>46.4</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 45.9, R1@0.5 45.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>45.9</span><span>45.5</span></span></td>
             </tr>
             <tr class="delta-row">
               <td class="size-column">2B</td><th class="model-column" scope="row">Δ vs. Base</th>
-              <td>+13.3</td><td>+11.3</td>
-              <td>+21.3</td><td>+19.1</td>
-              <td>+2.8</td><td>-0.6</td>
-              <td>+28.5</td><td>+36.3</td>
-              <td>+16.0</td><td>+13.1</td>
-              <td>+4.2</td><td>+2.8</td>
-              <td>+12.0</td><td>+13.0</td>
-              <td>+19.1</td><td>+23.8</td>
-              <td>+12.9</td><td>+17.9</td>
-              <td>+16.2</td><td>+19.4</td>
-              <td class="average">+14.6</td><td class="average">+15.6</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU +13.3, R1@0.5 +11.3"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>+13.3</span><span>+11.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU +21.3, R1@0.5 +19.1"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>+21.3</span><span>+19.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU +2.8, R1@0.5 -0.6"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>+2.8</span><span>-0.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU +28.5, R1@0.5 +36.3"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>+28.5</span><span>+36.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU +16.0, R1@0.5 +13.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>+16.0</span><span>+13.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU +4.2, R1@0.5 +2.8"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>+4.2</span><span>+2.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU +12.0, R1@0.5 +13.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>+12.0</span><span>+13.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU +19.1, R1@0.5 +23.8"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>+19.1</span><span>+23.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU +12.9, R1@0.5 +17.9"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>+12.9</span><span>+17.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU +16.2, R1@0.5 +19.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>+16.2</span><span>+19.4</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU +14.6, R1@0.5 +15.6"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>+14.6</span><span>+15.6</span></span></td>
             </tr>
             <tr>
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Qwen3.5-0.8B SFT</th>
-              <td>50.2</td><td>53.1</td>
-              <td>10.1</td><td>9.4</td>
-              <td>36.8</td><td>28.7</td>
-              <td>46.7</td><td>52.5</td>
-              <td>31.6</td><td>29.9</td>
-              <td>44.7</td><td>46.6</td>
-              <td>63.4</td><td>67.9</td>
-              <td>36.6</td><td>37.3</td>
-              <td>27.6</td><td>26.5</td>
-              <td>40.5</td><td>38.2</td>
-              <td class="average">38.8</td><td class="average">39.0</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 50.2, R1@0.5 53.1"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>50.2</span><span>53.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 10.1, R1@0.5 9.4"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>10.1</span><span>9.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 36.8, R1@0.5 28.7"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>36.8</span><span>28.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 46.7, R1@0.5 52.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>46.7</span><span>52.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 31.6, R1@0.5 29.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>31.6</span><span>29.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 44.7, R1@0.5 46.6"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>44.7</span><span>46.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 63.4, R1@0.5 67.9"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>63.4</span><span>67.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 36.6, R1@0.5 37.3"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>36.6</span><span>37.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 27.6, R1@0.5 26.5"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>27.6</span><span>26.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 40.5, R1@0.5 38.2"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>40.5</span><span>38.2</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 38.8, R1@0.5 39.0"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>38.8</span><span>39.0</span></span></td>
             </tr>
             <tr>
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Qwen3.5-0.8B Base</th>
-              <td>17.8</td><td>16.6</td>
-              <td>2.1</td><td>0.7</td>
-              <td>20.7</td><td>12.2</td>
-              <td>11.7</td><td>13.0</td>
-              <td>13.4</td><td>13.1</td>
-              <td>26.1</td><td>24.4</td>
-              <td>42.2</td><td>44.1</td>
-              <td>13.1</td><td>11.4</td>
-              <td>19.6</td><td>17.8</td>
-              <td>25.9</td><td>22.6</td>
-              <td class="average">19.3</td><td class="average">17.6</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 17.8, R1@0.5 16.6"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>17.8</span><span>16.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 2.1, R1@0.5 0.7"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>2.1</span><span>0.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 20.7, R1@0.5 12.2"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>20.7</span><span>12.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 11.7, R1@0.5 13.0"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>11.7</span><span>13.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 13.4, R1@0.5 13.1"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>13.4</span><span>13.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 26.1, R1@0.5 24.4"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>26.1</span><span>24.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 42.2, R1@0.5 44.1"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>42.2</span><span>44.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 13.1, R1@0.5 11.4"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>13.1</span><span>11.4</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 19.6, R1@0.5 17.8"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>19.6</span><span>17.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 25.9, R1@0.5 22.6"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>25.9</span><span>22.6</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 19.3, R1@0.5 17.6"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>19.3</span><span>17.6</span></span></td>
             </tr>
             <tr class="gam-row">
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">GAM 0.8B</th>
-              <td>51.2</td><td>51.3</td>
-              <td>22.7</td><td>15.8</td>
-              <td>41.6</td><td>33.5</td>
-              <td>60.0</td><td>64.5</td>
-              <td>43.3</td><td>38.7</td>
-              <td>39.3</td><td>38.9</td>
-              <td>60.5</td><td>63.0</td>
-              <td>44.0</td><td>46.2</td>
-              <td>37.8</td><td>40.1</td>
-              <td>43.8</td><td>43.4</td>
-              <td class="average">44.4</td><td class="average">43.5</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 51.2, R1@0.5 51.3"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>51.2</span><span>51.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 22.7, R1@0.5 15.8"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>22.7</span><span>15.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 41.6, R1@0.5 33.5"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>41.6</span><span>33.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.0, R1@0.5 64.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.0</span><span>64.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 43.3, R1@0.5 38.7"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>43.3</span><span>38.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 39.3, R1@0.5 38.9"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>39.3</span><span>38.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 60.5, R1@0.5 63.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>60.5</span><span>63.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 44.0, R1@0.5 46.2"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>44.0</span><span>46.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 37.8, R1@0.5 40.1"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>37.8</span><span>40.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 43.8, R1@0.5 43.4"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>43.8</span><span>43.4</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 44.4, R1@0.5 43.5"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>44.4</span><span>43.5</span></span></td>
             </tr>
             <tr class="delta-row">
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Δ vs. Base</th>
-              <td>+33.4</td><td>+34.7</td>
-              <td>+20.6</td><td>+15.1</td>
-              <td>+20.9</td><td>+21.3</td>
-              <td>+48.3</td><td>+51.5</td>
-              <td>+29.9</td><td>+25.6</td>
-              <td>+13.3</td><td>+14.5</td>
-              <td>+18.2</td><td>+19.0</td>
-              <td>+30.9</td><td>+34.8</td>
-              <td>+18.2</td><td>+22.3</td>
-              <td>+17.9</td><td>+20.8</td>
-              <td class="average">+25.2</td><td class="average">+25.9</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU +33.4, R1@0.5 +34.7"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>+33.4</span><span>+34.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU +20.6, R1@0.5 +15.1"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>+20.6</span><span>+15.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU +20.9, R1@0.5 +21.3"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>+20.9</span><span>+21.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU +48.3, R1@0.5 +51.5"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>+48.3</span><span>+51.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU +29.9, R1@0.5 +25.6"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>+29.9</span><span>+25.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU +13.3, R1@0.5 +14.5"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>+13.3</span><span>+14.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU +18.2, R1@0.5 +19.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>+18.2</span><span>+19.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU +30.9, R1@0.5 +34.8"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>+30.9</span><span>+34.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU +18.2, R1@0.5 +22.3"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>+18.2</span><span>+22.3</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU +17.9, R1@0.5 +20.8"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>+17.9</span><span>+20.8</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU +25.2, R1@0.5 +25.9"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>+25.2</span><span>+25.9</span></span></td>
             </tr>
             <tr class="gam-row">
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">GAM-High 0.8B</th>
-              <td>56.5</td><td>57.5</td>
-              <td>19.9</td><td>11.2</td>
-              <td>43.6</td><td>37.8</td>
-              <td>60.4</td><td>64.7</td>
-              <td><strong>47.5</strong></td><td><strong>46.0</strong></td>
-              <td>47.8</td><td>50.2</td>
-              <td>64.5</td><td>69.1</td>
-              <td>53.0</td><td>57.0</td>
-              <td>39.3</td><td>41.8</td>
-              <td>46.2</td><td>44.7</td>
-              <td class="average"><strong>47.9</strong></td><td class="average">48.0</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU 56.5, R1@0.5 57.5"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>56.5</span><span>57.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU 19.9, R1@0.5 11.2"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>19.9</span><span>11.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU 43.6, R1@0.5 37.8"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>43.6</span><span>37.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU 60.4, R1@0.5 64.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>60.4</span><span>64.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU 47.5, R1@0.5 46.0"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span><strong>47.5</strong></span><span><strong>46.0</strong></span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU 47.8, R1@0.5 50.2"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>47.8</span><span>50.2</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU 64.5, R1@0.5 69.1"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>64.5</span><span>69.1</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU 53.0, R1@0.5 57.0"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>53.0</span><span>57.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU 39.3, R1@0.5 41.8"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>39.3</span><span>41.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU 46.2, R1@0.5 44.7"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>46.2</span><span>44.7</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU 47.9, R1@0.5 48.0"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span><strong>47.9</strong></span><span>48.0</span></span></td>
             </tr>
             <tr class="delta-row">
               <td class="size-column">&lt;1B</td><th class="model-column" scope="row">Δ vs. Base</th>
-              <td>+38.7</td><td>+40.9</td>
-              <td>+17.9</td><td>+10.5</td>
-              <td>+22.8</td><td>+25.6</td>
-              <td>+48.8</td><td>+51.7</td>
-              <td>+34.1</td><td>+32.9</td>
-              <td>+21.7</td><td>+25.8</td>
-              <td>+22.2</td><td>+25.0</td>
-              <td>+39.9</td><td>+45.6</td>
-              <td>+19.7</td><td>+24.0</td>
-              <td>+20.3</td><td>+22.1</td>
-              <td class="average">+28.6</td><td class="average">+30.4</td>
+              <td colspan="2" class="benchmark-cell" aria-label="OMTG mIoU +38.7, R1@0.5 +40.9"><span class="benchmark-name">OMTG</span><span class="metric-pair"><span>+38.7</span><span>+40.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="Soccer-GMR mIoU +17.9, R1@0.5 +10.5"><span class="benchmark-name">Soccer-GMR</span><span class="metric-pair"><span>+17.9</span><span>+10.5</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ST-Evidence mIoU +22.8, R1@0.5 +25.6"><span class="benchmark-name">ST-Evidence</span><span class="metric-pair"><span>+22.8</span><span>+25.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (multi) mIoU +48.8, R1@0.5 +51.7"><span class="benchmark-name">ProcObject (multi)</span><span class="metric-pair"><span>+48.8</span><span>+51.7</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="EG-VQA mIoU +34.1, R1@0.5 +32.9"><span class="benchmark-name">EG-VQA</span><span class="metric-pair"><span>+34.1</span><span>+32.9</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ActivityNet mIoU +21.7, R1@0.5 +25.8"><span class="benchmark-name">ActivityNet</span><span class="metric-pair"><span>+21.7</span><span>+25.8</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="QVHighlights mIoU +22.2, R1@0.5 +25.0"><span class="benchmark-name">QVHighlights</span><span class="metric-pair"><span>+22.2</span><span>+25.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="LongVALE mIoU +39.9, R1@0.5 +45.6"><span class="benchmark-name">LongVALE</span><span class="metric-pair"><span>+39.9</span><span>+45.6</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="COIN mIoU +19.7, R1@0.5 +24.0"><span class="benchmark-name">COIN</span><span class="metric-pair"><span>+19.7</span><span>+24.0</span></span></td>
+              <td colspan="2" class="benchmark-cell" aria-label="ProcObject (single) mIoU +20.3, R1@0.5 +22.1"><span class="benchmark-name">ProcObject (single)</span><span class="metric-pair"><span>+20.3</span><span>+22.1</span></span></td>
+              <td colspan="2" class="benchmark-cell average" aria-label="Avg. mIoU +28.6, R1@0.5 +30.4"><span class="benchmark-name">Avg.</span><span class="metric-pair"><span>+28.6</span><span>+30.4</span></span></td>
             </tr>
           </tbody>
         </table>
