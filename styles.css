@@ -302,9 +302,29 @@ h1 span { display: block; }
 
 .efficiency-findings { max-width: 76rem; gap: 1.6rem; }
 .efficiency-findings .finding p { max-width: 55rem; margin-bottom: .95rem; }
+.efficiency-findings .pareto-conclusion { color: #a3262e; font-weight: 700; }
 
 .chart-preview canvas { display: block; width: 100%; height: auto; }
 .comparison { border-radius: .3rem; padding: clamp(.2rem, 1vw, .8rem); }
+
+.contact-section { padding-top: 0; }
+.contact-section a {
+  color: var(--accent);
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+
+.citation {
+  max-width: 55rem;
+  margin: 1rem 0 0;
+  padding: clamp(.75rem, 2vw, 1.2rem);
+  border: 1px solid var(--line);
+  border-radius: .3rem;
+  background: var(--paper);
+  font: .875rem/1.55 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
 .site-footer {
   display: flex;
