@@ -262,7 +262,6 @@ h1 span { display: block; }
 .method-notes dd { margin-top: .23rem; color: var(--muted); }
 
 .efficiency-section { padding-bottom: clamp(2.7rem, 5vw, 4rem); }
-.results-section { padding-top: 0; }
 
 .findings { display: grid; max-width: 55rem; gap: .95rem; }
 .results-section > .findings { margin-top: 1.8rem; }
