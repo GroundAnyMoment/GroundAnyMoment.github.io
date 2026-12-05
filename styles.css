@@ -343,18 +343,6 @@ h1 span { display: block; }
   overflow-wrap: anywhere;
 }
 
-.site-footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  padding-block: 1.5rem;
-  color: var(--muted);
-  font-size: .9375rem;
-}
-
-.site-footer span:first-child { color: var(--ink); font-weight: 650; }
-
 .blog-main {
   max-width: 64rem;
   padding-block: clamp(2.6rem, 6vw, 5.5rem);
