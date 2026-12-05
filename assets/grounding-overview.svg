@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 403" width="1120" height="403" role="img" aria-labelledby="title desc">
 <title id="title">GAM video grounding from query to time range</title>
-<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Inference selects a valid pair of endpoints, then uses membership scores inside the interval to estimate confidence. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
+<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Start and end scores select a valid pair of times s and e. Membership scores inside that interval determine confidence p. Together, [s, e] and p form a scored interval. Confidence helps select which intervals are returned. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
     <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
@@ -33,6 +33,9 @@
   .token-light { animation: token-glow 6.4s ease-in-out infinite; }
   .head-panel { fill:#fbfafc; stroke:#e3dce7; }
   .head-name { font-size:11px; font-weight:700; fill:var(--head-color); }
+  .head-role { font-size:10px; fill:#514660; }
+  .interval-key { fill:#f3eef7; stroke:#e3dce7; }
+  .interval-combine { font-size:12px; font-weight:700; fill:#4b2e83; }
   .head-fill { fill:var(--head-color); opacity:.15; animation: head-emphasis 6.4s ease-in-out infinite; }
   .head-baseline, .head-profile { fill:none; stroke:var(--head-color); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
   .head-baseline { opacity:.36; }
@@ -132,7 +135,8 @@
 <text x="14" y="51" class="small">Slot–frame dot products</text>
 <g class="temporal-head" style="--head-color:#85754d">
 <rect class="head-panel" x="14" y="63" width="172" height="40" rx="6"/>
-<text x="23" y="87" class="head-name">Start</text>
+<text x="23" y="80" class="head-name">Start</text>
+<text x="23" y="94" class="head-role">Start time s</text>
 <path d="M106 93H174" class="rule"/>
 <path d="M106.00 90.60L114.50 89.16L123.00 71.64L131.50 87.96L140.00 90.12L148.50 90.60L157.00 89.16L165.50 90.84L174.00 91.08L174 93H106Z" class="head-fill"/>
 <path d="M106.00 90.60L114.50 89.16L123.00 71.64L131.50 87.96L140.00 90.12L148.50 90.60L157.00 89.16L165.50 90.84L174.00 91.08" class="head-baseline"/>
@@ -140,7 +144,8 @@
 </g>
 <g class="temporal-head" style="--head-color:#6d5987">
 <rect class="head-panel" x="14" y="112" width="172" height="40" rx="6"/>
-<text x="23" y="136" class="head-name">End</text>
+<text x="23" y="129" class="head-name">End</text>
+<text x="23" y="143" class="head-role">End time e</text>
 <path d="M106 142H174" class="rule"/>
 <path d="M106.00 140.08L114.50 139.12L123.00 140.08L131.50 139.36L140.00 138.40L148.50 136.72L157.00 120.16L165.50 137.92L174.00 139.84L174 142H106Z" class="head-fill"/>
 <path d="M106.00 140.08L114.50 139.12L123.00 140.08L131.50 139.36L140.00 138.40L148.50 136.72L157.00 120.16L165.50 137.92L174.00 139.84" class="head-baseline"/>
@@ -148,7 +153,8 @@
 </g>
 <g class="temporal-head" style="--head-color:#587364">
 <rect class="head-panel" x="14" y="161" width="172" height="40" rx="6"/>
-<text x="23" y="185" class="head-name">Membership</text>
+<text x="23" y="178" class="head-name">Membership</text>
+<text x="23" y="192" class="head-role">Confidence p</text>
 <path d="M106 191H174" class="rule"/>
 <path d="M106.00 188.60L114.50 187.40L123.00 177.32L131.50 172.76L140.00 172.52L148.50 174.20L157.00 177.08L165.50 186.92L174.00 188.84L174 191H106Z" class="head-fill"/>
 <path d="M106.00 188.60L114.50 187.40L123.00 177.32L131.50 172.76L140.00 172.52L148.50 174.20L157.00 177.08L165.50 186.92L174.00 188.84" class="head-baseline"/>
@@ -178,25 +184,27 @@
 <g transform="translate(830 22)" class="inference-card">
 <rect class="card" width="271" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<text x="14" y="52" class="small">Start + End select the interval</text>
-<text x="14" y="71" class="small">In-span Membership scores drive confidence</text>
-<text x="14" y="95" class="tiny-label">PREDICTED TIME RANGES</text>
-<rect x="14" y="108" width="243" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="133" class="mono">0 s</text>
-<text x="257" y="133" class="mono" text-anchor="end">165.8 s</text>
+<rect class="interval-key" x="14" y="41" width="243" height="27" rx="6"/>
+<text x="24" y="59" class="interval-combine">([s, e], p) → Scored interval</text>
+<text x="14" y="83" class="small">p comes from membership within [s, e].</text>
+<text x="14" y="98" class="small">Confidence guides which intervals are kept.</text>
+<text x="14" y="118" class="tiny-label">FINAL TIME RANGES</text>
+<rect x="14" y="127" width="243" height="8" rx="4" fill="#e3dce8"/>
+<text x="14" y="149" class="mono">0 s</text>
+<text x="257" y="149" class="mono" text-anchor="end">165.8 s</text>
 <g class="prediction">
-<rect class="range-fill" x="21.77" y="108" width="26.53" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M21.77 104v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M48.30 104v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="144" width="243" height="26" rx="6"/>
-<text x="24" y="162" class="mono">MATCH 1</text>
-<text x="247" y="162" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
-<rect class="range-fill" x="240.00" y="108" width="10.70" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M240.00 104v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M250.70 104v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="177" width="243" height="26" rx="6"/>
-<text x="24" y="195" class="mono">MATCH 2</text>
-<text x="247" y="195" class="range-time" text-anchor="end">≈154.2–161.5 s</text>
+<rect class="range-fill" x="21.77" y="127" width="26.53" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M21.77 123v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M48.30 123v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="155" width="243" height="24" rx="6"/>
+<text x="24" y="173" class="mono">MATCH 1</text>
+<text x="247" y="173" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
+<rect class="range-fill" x="240.00" y="127" width="10.70" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M240.00 123v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M250.70 123v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="184" width="243" height="24" rx="6"/>
+<text x="24" y="202" class="mono">MATCH 2</text>
+<text x="247" y="202" class="range-time" text-anchor="end">≈154.2–161.5 s</text>
 <text x="14" y="225" class="score">2 moments · 94.3% IoU</text>
 </g>
 </g>
@@ -238,19 +246,21 @@
 <g transform="translate(830 22)" class="inference-card">
 <rect class="card" width="271" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<text x="14" y="52" class="small">Start + End select the interval</text>
-<text x="14" y="71" class="small">In-span Membership scores drive confidence</text>
-<text x="14" y="95" class="tiny-label">PREDICTED TIME RANGES</text>
-<rect x="14" y="108" width="243" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="133" class="mono">0 s</text>
-<text x="257" y="133" class="mono" text-anchor="end">175.1 s</text>
+<rect class="interval-key" x="14" y="41" width="243" height="27" rx="6"/>
+<text x="24" y="59" class="interval-combine">([s, e], p) → Scored interval</text>
+<text x="14" y="83" class="small">p comes from membership within [s, e].</text>
+<text x="14" y="98" class="small">Confidence guides which intervals are kept.</text>
+<text x="14" y="118" class="tiny-label">FINAL TIME RANGES</text>
+<rect x="14" y="127" width="243" height="8" rx="4" fill="#e3dce8"/>
+<text x="14" y="149" class="mono">0 s</text>
+<text x="257" y="149" class="mono" text-anchor="end">175.1 s</text>
 <g class="prediction">
-<rect class="range-fill" x="108.09" y="108" width="33.31" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M108.09 104v16" stroke="#85754d"/>
-<path class="boundary-pin" d="M141.40 104v16" stroke="#6d5987"/>
-<rect class="match-tile" x="14" y="144" width="243" height="26" rx="6"/>
-<text x="24" y="162" class="mono">MATCH 1</text>
-<text x="247" y="162" class="range-time" text-anchor="end">≈67.8–91.8 s</text>
+<rect class="range-fill" x="108.09" y="127" width="33.31" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M108.09 123v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M141.40 123v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="155" width="243" height="24" rx="6"/>
+<text x="24" y="173" class="mono">MATCH 1</text>
+<text x="247" y="173" class="range-time" text-anchor="end">≈67.8–91.8 s</text>
 <text x="14" y="225" class="score">1 moment · 98.0% IoU</text>
 </g>
 </g>
