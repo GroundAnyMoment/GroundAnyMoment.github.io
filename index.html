@@ -6,7 +6,7 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=81d22e5a0b">
+  <link rel="stylesheet" href="styles.css?v=0128242671">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body id="top">
@@ -47,6 +47,7 @@
           <a aria-disabled="true" data-resource="arxiv">arXiv</a>
           <a aria-disabled="true" data-resource="github">GitHub</a>
           <a aria-disabled="true" data-resource="huggingface">Hugging Face</a>
+          <a aria-disabled="true" data-resource="blog">Blog</a>
         </div>
       </div>
 
@@ -63,14 +64,6 @@
         </picture>
         <figcaption>GAM’s video-to-interval pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
       </figure>
-    </section>
-
-    <section class="section shell abstract" id="abstract" aria-labelledby="abstract-title">
-      <h2 id="abstract-title">Abstract</h2>
-      <div class="body-copy">
-        <p>Temporal video grounding identifies when events described in natural language begin and end, including when the same event occurs more than once. Ground Any Moment (GAM) adapts pretrained vision–language models to predict these intervals directly.</p>
-        <p>Learnable moment slots interact with video and language tokens inside the backbone. The slots predict event boundaries and frame membership in parallel, while IoU-aware training aligns prediction confidence with localization quality. GAM-High retains spatial detail during joint encoding and reaches 47.9 average mIoU at 0.8B parameters, comparable to the 4B model.</p>
-      </div>
     </section>
 
     <section class="section section-tinted" id="method" aria-labelledby="method-title">
