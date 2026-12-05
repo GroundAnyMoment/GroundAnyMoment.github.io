@@ -131,9 +131,7 @@ h1 span { display: block; }
 .authors li { white-space: nowrap; }
 .authors a { color: var(--accent); text-decoration-color: var(--gold); text-underline-offset: .22em; }
 .authors a:hover { text-decoration-color: currentColor; }
-.authors sup { color: var(--accent); margin-left: .12rem; line-height: 0; }
 .affiliation { margin-top: .55rem; color: var(--muted); }
-.team-note { margin-top: .18rem; font-size: .8125rem; color: var(--muted); }
 
 .resources {
   display: flex;
