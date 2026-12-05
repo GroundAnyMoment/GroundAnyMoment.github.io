@@ -282,6 +282,7 @@ h1 span { display: block; }
 .results-section > .findings { margin-top: 1.8rem; }
 
 .table-note { margin: 1.8rem 0 .65rem; color: var(--muted); font-size: .9375rem; }
+.benchmark-swipe, .benchmark-scrollbar { display: none; }
 .benchmark-table {
   border: 1px solid var(--line);
   border-radius: .3rem;
@@ -371,24 +372,29 @@ h1 span { display: block; }
 @media (max-width: 48rem) {
   .hero-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: .9rem; }
   .hero-contact { grid-column: 1 / -1; margin-inline-start: 0; }
+}
 
-  .main-table { display: block; font-size: .8125rem; }
-  .main-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .main-table tbody { display: block; }
-  .main-table .table-group { display: block; }
-  .main-table .table-group th { display: block; padding: .5rem .75rem; }
-  .main-table tbody tr:not(.table-group) {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: .35rem;
-    padding: .55rem .6rem;
-    border-bottom: 1px solid var(--line);
+@media (max-width: 48rem), (max-width: 60rem) and (pointer: coarse) {
+  .benchmark-swipe { display: block; margin-top: .35rem; }
+  .benchmark-scrollbar:not([hidden]) {
+    display: block;
+    width: 100%;
+    height: 1.75rem;
+    margin: 0 0 .4rem;
+    accent-color: var(--accent);
   }
-  .main-table .size-column, .main-table .model-column { width: auto; border: 0; }
-  .main-table .size-column { grid-area: 1 / 4 / 2 / 5; text-align: right; color: var(--muted); }
-  .main-table .model-column { grid-area: 1 / 1 / 2 / 4; font-weight: 650; }
-  .main-table .benchmark-cell { padding: .25rem .22rem; border: 0; text-align: center; }
-  .main-table .benchmark-name { display: block; min-height: 2.3em; font-size: .75rem; line-height: 1.15; color: var(--muted); }
+  .benchmark-table { overflow-x: auto; overscroll-behavior-x: contain; }
+  .main-table { min-width: 64rem; font-size: .8125rem; }
+  .main-table .size-column { width: 2.4rem; }
+  .main-table .model-column {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 9rem;
+    box-shadow: 1px 0 var(--line);
+  }
+  .main-table thead .model-column { background: var(--paper); }
+  .main-table tbody .model-column { background: var(--table-row); }
 }
 
 @media (max-width: 33rem) {
@@ -400,9 +406,6 @@ h1 span { display: block; }
   .authors { font-size: 1rem; gap: .2rem .62rem; }
   .hero-summary { margin-top: 1.3rem; padding-block: .8rem; }
   .efficiency-metric dd { font-size: .8125rem; line-height: 1.35; }
-  .main-table tbody tr:not(.table-group) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .main-table .size-column { grid-column: 3; }
-  .main-table .model-column { grid-column: 1 / 3; }
 }
   </style>
   <script type="text/plain" id="source-sans-3-license">
@@ -717,8 +720,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <h2 id="results-title">Main Results</h2>
         <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
       </div>
-      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5.</p>
-      <div class="benchmark-table" role="region" aria-label="Benchmark results table">
+      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5. <span class="benchmark-swipe">Swipe to see all benchmarks.</span></p>
+      <input class="benchmark-scrollbar" id="benchmark-scrollbar" type="range" min="0" max="0" value="0" aria-label="Scroll benchmark results horizontally" aria-controls="benchmark-table" hidden>
+      <div class="benchmark-table" id="benchmark-table" role="region" aria-label="Benchmark results table">
         <table role="table" class="main-table" aria-describedby="main-table-note">
           <caption>Grounding performance across nine benchmarks</caption>
           <thead>
@@ -1288,5 +1292,71 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }</code></pre>
     </section>
   </main>
+<script>
+let pdfModule;
+
+async function renderChartPdf(figure) {
+  const url = new URL(figure.dataset.pdfFigure, document.baseURI).href;
+  const preview = figure.querySelector(".chart-preview");
+  const image = preview.querySelector("img");
+  let loadingTask;
+
+  try {
+    pdfModule ??= import("./assets/pdfjs/pdf.min.js").then(pdfjs => {
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("assets/pdfjs/pdf.worker.min.js", document.baseURI).href;
+      return pdfjs;
+    });
+    const pdfjs = await pdfModule;
+    loadingTask = pdfjs.getDocument({ url, useWasm: false });
+    const pdf = await loadingTask.promise;
+    const page = await pdf.getPage(1);
+    const viewport = page.getViewport({ scale: 4 });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", image.alt);
+    await page.render({ canvas, viewport }).promise;
+    preview.replaceChildren(canvas);
+  } catch {
+    // The image and original PDF link remain available if the viewer fails.
+  } finally {
+    if (loadingTask) await loadingTask.destroy();
+  }
+}
+
+if (location.protocol !== "file:") {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      renderChartPdf(entry.target);
+    }
+  }, { rootMargin: "200px" });
+
+  document.querySelectorAll("[data-pdf-figure]").forEach(figure => observer.observe(figure));
+}
+
+const benchmarkTable = document.querySelector("#benchmark-table");
+const benchmarkScrollbar = document.querySelector("#benchmark-scrollbar");
+
+if (benchmarkTable && benchmarkScrollbar) {
+  const syncScrollPosition = () => {
+    benchmarkScrollbar.value = Math.round(benchmarkTable.scrollLeft);
+  };
+
+  benchmarkScrollbar.addEventListener("input", () => {
+    benchmarkTable.scrollLeft = benchmarkScrollbar.valueAsNumber;
+  });
+  benchmarkTable.addEventListener("scroll", syncScrollPosition, { passive: true });
+
+  new ResizeObserver(() => {
+    const scrollDistance = benchmarkTable.scrollWidth - benchmarkTable.clientWidth;
+    benchmarkScrollbar.max = scrollDistance;
+    benchmarkScrollbar.hidden = scrollDistance <= 0;
+    syncScrollPosition();
+  }).observe(benchmarkTable);
+}
+</script>
 </body>
 </html>

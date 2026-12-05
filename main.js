@@ -41,3 +41,24 @@ if (location.protocol !== "file:") {
 
   document.querySelectorAll("[data-pdf-figure]").forEach(figure => observer.observe(figure));
 }
+
+const benchmarkTable = document.querySelector("#benchmark-table");
+const benchmarkScrollbar = document.querySelector("#benchmark-scrollbar");
+
+if (benchmarkTable && benchmarkScrollbar) {
+  const syncScrollPosition = () => {
+    benchmarkScrollbar.value = Math.round(benchmarkTable.scrollLeft);
+  };
+
+  benchmarkScrollbar.addEventListener("input", () => {
+    benchmarkTable.scrollLeft = benchmarkScrollbar.valueAsNumber;
+  });
+  benchmarkTable.addEventListener("scroll", syncScrollPosition, { passive: true });
+
+  new ResizeObserver(() => {
+    const scrollDistance = benchmarkTable.scrollWidth - benchmarkTable.clientWidth;
+    benchmarkScrollbar.max = scrollDistance;
+    benchmarkScrollbar.hidden = scrollDistance <= 0;
+    syncScrollPosition();
+  }).observe(benchmarkTable);
+}

@@ -6,8 +6,8 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=8fa0da3697">
-  <script src="main.js?v=b33f324834" defer></script>
+  <link rel="stylesheet" href="styles.css?v=661cb8eb86">
+  <script src="main.js?v=0e19f2d94a" defer></script>
 </head>
 <body id="top">
   <a class="skip-link" href="#overview">Skip to content</a>
@@ -130,8 +130,9 @@
         <h2 id="results-title">Main Results</h2>
         <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
       </div>
-      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5.</p>
-      <div class="benchmark-table" role="region" aria-label="Benchmark results table">
+      <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5. <span class="benchmark-swipe">Swipe to see all benchmarks.</span></p>
+      <input class="benchmark-scrollbar" id="benchmark-scrollbar" type="range" min="0" max="0" value="0" aria-label="Scroll benchmark results horizontally" aria-controls="benchmark-table" hidden>
+      <div class="benchmark-table" id="benchmark-table" role="region" aria-label="Benchmark results table">
         <table role="table" class="main-table" aria-describedby="main-table-note">
           <caption>Grounding performance across nine benchmarks</caption>
           <thead>
