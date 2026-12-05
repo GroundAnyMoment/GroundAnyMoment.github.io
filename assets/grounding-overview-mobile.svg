@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1148" width="380" height="1148" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 1179" width="380" height="1179" role="img" aria-labelledby="title desc">
 <title id="title">GAM video grounding from query to time range</title>
-<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. Each head multiplies contextualized slot and frame representations to form start, end, or membership scores. The inference branch decodes time ranges. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
+<desc id="desc">The animation follows a video and query through a pretrained vision–language backbone. The start, end, and membership heads compute frame scores in parallel. Inference selects a valid pair of endpoints, then uses membership scores inside the interval to estimate confidence. The training branch shows how annotated intervals supervise the same scores. The examples alternate between OMTG-Bench and COIN.</desc>
 <defs>
   <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
     <path d="M1 1 7 4 1 7" fill="none" stroke="#786688" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
@@ -31,21 +31,29 @@
   .latent-1 { animation-delay: .13s; }
   .latent-2 { animation-delay: .26s; }
   .token-light { animation: token-glow 6.4s ease-in-out infinite; }
-  .head-light { animation: light-glow 6.4s ease-in-out infinite; }
-  .light-1 { animation-delay: .16s; }
-  .light-2 { animation-delay: .32s; }
+  .head-panel { fill:#fbfafc; stroke:#e3dce7; }
+  .head-name { font-size:11px; font-weight:700; fill:var(--head-color); }
+  .head-fill { fill:var(--head-color); opacity:.15; animation: head-emphasis 6.4s ease-in-out infinite; }
+  .head-baseline, .head-profile { fill:none; stroke:var(--head-color); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; }
+  .head-baseline { opacity:.36; }
+  .head-profile { stroke-dasharray:1; animation: head-predict 6.4s linear infinite; }
   .signal { fill: none; stroke: var(--pulse-ink, #4b2e83); stroke-width: 2.8; stroke-linecap: round; stroke-dasharray: 18 82; opacity: 0; }
   .input-packet { animation: input-flow 6.4s ease-in-out infinite; }
   .encode-packet { animation: encode-flow 6.4s ease-in-out infinite; }
   .head-packet { animation: head-flow 6.4s ease-in-out infinite; }
   .output-packet { animation: output-flow 6.4s ease-in-out infinite; }
   .training-packet { animation: training-flow 6.4s ease-in-out infinite; }
-  .score-cursor { animation: score-flow 6.4s linear infinite; }
   .target-range { opacity:.72; animation: target-glow 6.4s ease-in-out infinite; }
   .target-time { font: 650 12px ui-monospace, monospace; fill:#665638; }
   .training-card .stage-label { fill:#766641; }
   @keyframes training-flow { 0%,38% { opacity:0; stroke-dashoffset:93 } 42% { opacity:1 } 54% { opacity:1; stroke-dashoffset:0 } 58%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes score-flow { 0%,27% { opacity:0; transform:translateX(0) } 29% { opacity:1 } 49% { opacity:1; transform:translateX(calc(var(--frame-step) * 5)) } 54%,100% { opacity:0; transform:translateX(calc(var(--frame-step) * 5)) } }
+  @keyframes head-predict {
+    0%,27% { opacity:0; stroke-dashoffset:1 }
+    28% { opacity:1 }
+    40%,88% { opacity:1; stroke-dashoffset:0 }
+    97%,100% { opacity:0; stroke-dashoffset:0 }
+  }
+  @keyframes head-emphasis { 0%,27%,100% { opacity:.07 } 40%,88% { opacity:.25 } }
   @keyframes target-glow { 0%,46%,100% { opacity:.6 } 56%,72% { opacity:1 } }
   .frame-scan { animation: scan 6.4s ease-in-out infinite; }
   .case { animation: swap 12.8s linear infinite; }
@@ -53,35 +61,38 @@
   .prediction { animation: reveal 12.8s ease-out infinite; }
   .range-fill { transform-box: fill-box; transform-origin: left center; animation: grow 12.8s ease-out infinite; }
   .case-b .prediction, .case-b .range-fill { animation-delay: -6.4s; }
-  .boundary-pin { fill: none; stroke: #85754d; stroke-width: 1; }
+  .boundary-pin { fill:none; stroke-width:1.3; }
   @keyframes swap { 0%,47% { opacity:1 } 50%,97% { opacity:0 } 100% { opacity:1 } }
-  @keyframes reveal { 0%,15% { opacity:.64 } 25%,47% { opacity:1 } 50%,100% { opacity:.64 } }
-  @keyframes grow { 0%,16% { transform:scaleX(.045) } 26%,100% { transform:scaleX(1) } }
+  @keyframes reveal { 0%,23%,50%,100% { opacity:0 } 29%,47% { opacity:1 } }
+  @keyframes grow { 0%,23% { transform:scaleX(.05) } 30%,100% { transform:scaleX(1) } }
   @keyframes input-flow { 0%,2% { opacity:0; stroke-dashoffset:93 } 5% { opacity:1 } 15% { opacity:1; stroke-dashoffset:0 } 20%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes encode-flow { 0%,12% { opacity:0; stroke-dashoffset:93 } 16% { opacity:1 } 29% { opacity:1; stroke-dashoffset:0 } 33%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes head-flow { 0%,22% { opacity:0; stroke-dashoffset:93 } 27% { opacity:1 } 39% { opacity:1; stroke-dashoffset:0 } 45%,100% { opacity:0; stroke-dashoffset:-17 } }
-  @keyframes output-flow { 0%,33% { opacity:0; stroke-dashoffset:93 } 38% { opacity:1 } 48% { opacity:1; stroke-dashoffset:0 } 53%,100% { opacity:0; stroke-dashoffset:-17 } }
+  @keyframes output-flow { 0%,39% { opacity:0; stroke-dashoffset:93 } 43% { opacity:1 } 51% { opacity:1; stroke-dashoffset:0 } 55%,100% { opacity:0; stroke-dashoffset:-17 } }
   @keyframes scan { 0%,5% { opacity:.4; transform:translateX(0) } 10% { opacity:1; transform:translateX(var(--frame-step)) } 17%,23% { opacity:.94; transform:translateX(calc(var(--frame-step) * 2)) } 29%,100% { opacity:0; transform:translateX(calc(var(--frame-step) * 2)) } }
   @keyframes token-glow { 0%,6%,36%,100% { opacity:.56 } 21% { opacity:1 } }
   @keyframes encode-glow { 0%,13%,49%,100% { opacity:.22 } 28% { opacity:1 } }
   @keyframes latent-glow { 0%,17%,45%,100% { opacity:.52; transform:translateY(0) } 28% { opacity:1; transform:translateY(-4px) } }
-  @keyframes light-glow { 0%,25%,55%,100% { opacity:.45 } 39% { opacity:1 } }
   @media (prefers-reduced-motion: reduce) {
-    .case, .prediction, .range-fill, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-light, .score-cursor, .target-range { animation:none }
-    .case-b, .signal, .frame-scan, .score-cursor { opacity:0 }
+    .case, .prediction, .range-fill, .signal, .frame-scan, .model-outline, .token-light, .latent, .head-profile, .head-fill, .target-range { animation:none }
+    .case-b, .signal, .frame-scan { opacity:0 }
     .prediction { opacity:1; transform:none }
     .range-fill { transform:none }
   }
 </style>
-<rect x=".5" y=".5" width="379" height="1147" rx="11" fill="#f7f4ee" stroke="#d2c9b8"/>
+<rect x=".5" y=".5" width="379" height="1178" rx="11" fill="#f7f4ee" stroke="#d2c9b8"/>
 <path class="wire" d="M190 224v22" marker-end="url(#arrow)"/>
 <path class="signal input-packet" d="M190 224v22" pathLength="100" style="--pulse-ink:#694a8e"/>
 <path class="wire" d="M190 483v22" marker-end="url(#arrow)"/>
 <path class="signal head-packet" d="M190 483v22" pathLength="100" style="--pulse-ink:#6d5987"/>
-<path class="wire" d="M190 705v22" marker-end="url(#arrow)"/>
-<path class="signal output-packet" d="M190 705v22" pathLength="100" style="--pulse-ink:#4b2e83"/>
-<path class="wire" d="M336 705v10h23v280h-4" marker-end="url(#arrow)"/>
-<path class="signal training-packet" d="M336 705v10h23v280h-4" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="wire" d="M135 723v22" marker-end="url(#arrow)"/>
+<path class="signal output-packet" d="M135 723v22" pathLength="100" style="--pulse-ink:#85754d"/>
+<path class="wire" d="M190 723v22" marker-end="url(#arrow)"/>
+<path class="signal output-packet" d="M190 723v22" pathLength="100" style="--pulse-ink:#6d5987"/>
+<path class="wire" d="M245 723v22" marker-end="url(#arrow)"/>
+<path class="signal output-packet" d="M245 723v22" pathLength="100" style="--pulse-ink:#587364"/>
+<path class="wire" d="M336 723v10h23v294h-4" marker-end="url(#arrow)"/>
+<path class="signal training-packet" d="M336 723v10h23v294h-4" pathLength="100" style="--pulse-ink:#85754d"/>
 <g transform="translate(26 248)" class="backbone-card">
 <rect class="card" width="328" height="235" rx="15"/>
 <text x="14" y="29" class="stage-label">GAM BACKBONE</text>
@@ -114,37 +125,33 @@
 <text x="164" y="222" class="small" text-anchor="middle">Contextualized slots and frames</text>
 </g>
 <g transform="translate(26 507)" class="scoring-card">
-<rect class="card" width="328" height="198" rx="15"/>
-<text x="14" y="29" class="stage-label">SLOT–FRAME SCORES</text>
-<text x="14" y="53" class="small">Project and normalize</text>
-<text x="14" y="71" class="small">Scaled dot products</text>
-<text x="36" y="94" class="tiny-label">Frame positions</text>
-<rect x="37" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.13"/>
-<rect x="70" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.18"/>
-<rect x="103" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.23"/>
-<rect x="136" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.33"/>
-<rect x="169" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.36"/>
-<rect x="202" y="103" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.29"/>
-<rect x="37" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.19"/>
-<rect x="70" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.24"/>
-<rect x="103" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.55"/>
-<rect x="136" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.68"/>
-<rect x="169" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.67"/>
-<rect x="202" y="122" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.24"/>
-<rect x="37" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.13"/>
-<rect x="70" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.28"/>
-<rect x="103" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.25"/>
-<rect x="136" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.39"/>
-<rect x="169" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.26"/>
-<rect x="202" y="141" width="30" height="15" rx="2.5" fill="#6d4f8c" opacity="0.13"/>
-<rect x="35" y="120" width="199" height="19" rx="3" fill="none" stroke="#72598c" stroke-width="1"/>
-<rect class="score-cursor" x="36" y="102" width="32" height="55" rx="3" fill="none" stroke="#72598c" stroke-width="1.3" style="--frame-step:33px"/>
-<circle class="head-light light-0" cx="20" cy="179" r="3.7" fill="#85754d"/>
-<text x="30" y="183" class="token-title">Start</text>
-<circle class="head-light light-1" cx="122" cy="179" r="3.7" fill="#6d5987"/>
-<text x="132" y="183" class="token-title">End</text>
-<circle class="head-light light-2" cx="224" cy="179" r="3.7" fill="#587364"/>
-<text x="234" y="183" class="token-title">Membership</text>
+<rect class="card" width="328" height="216" rx="15"/>
+<text x="14" y="29" class="stage-label">PARALLEL HEADS</text>
+<text x="14" y="51" class="small">Slot–frame dot products</text>
+<g class="temporal-head" style="--head-color:#85754d">
+<rect class="head-panel" x="14" y="63" width="300" height="40" rx="6"/>
+<text x="23" y="87" class="head-name">Start</text>
+<path d="M106 93H302" class="rule"/>
+<path d="M106.00 90.60L130.50 89.16L155.00 71.64L179.50 87.96L204.00 90.12L228.50 90.60L253.00 89.16L277.50 90.84L302.00 91.08L302 93H106Z" class="head-fill"/>
+<path d="M106.00 90.60L130.50 89.16L155.00 71.64L179.50 87.96L204.00 90.12L228.50 90.60L253.00 89.16L277.50 90.84L302.00 91.08" class="head-baseline"/>
+<path d="M106.00 90.60L130.50 89.16L155.00 71.64L179.50 87.96L204.00 90.12L228.50 90.60L253.00 89.16L277.50 90.84L302.00 91.08" class="head-profile" pathLength="1"/>
+</g>
+<g class="temporal-head" style="--head-color:#6d5987">
+<rect class="head-panel" x="14" y="112" width="300" height="40" rx="6"/>
+<text x="23" y="136" class="head-name">End</text>
+<path d="M106 142H302" class="rule"/>
+<path d="M106.00 140.08L130.50 139.12L155.00 140.08L179.50 139.36L204.00 138.40L228.50 136.72L253.00 120.16L277.50 137.92L302.00 139.84L302 142H106Z" class="head-fill"/>
+<path d="M106.00 140.08L130.50 139.12L155.00 140.08L179.50 139.36L204.00 138.40L228.50 136.72L253.00 120.16L277.50 137.92L302.00 139.84" class="head-baseline"/>
+<path d="M106.00 140.08L130.50 139.12L155.00 140.08L179.50 139.36L204.00 138.40L228.50 136.72L253.00 120.16L277.50 137.92L302.00 139.84" class="head-profile" pathLength="1"/>
+</g>
+<g class="temporal-head" style="--head-color:#587364">
+<rect class="head-panel" x="14" y="161" width="300" height="40" rx="6"/>
+<text x="23" y="185" class="head-name">Membership</text>
+<path d="M106 191H302" class="rule"/>
+<path d="M106.00 188.60L130.50 187.40L155.00 177.32L179.50 172.76L204.00 172.52L228.50 174.20L253.00 177.08L277.50 186.92L302.00 188.84L302 191H106Z" class="head-fill"/>
+<path d="M106.00 188.60L130.50 187.40L155.00 177.32L179.50 172.76L204.00 172.52L228.50 174.20L253.00 177.08L277.50 186.92L302.00 188.84" class="head-baseline"/>
+<path d="M106.00 188.60L130.50 187.40L155.00 177.32L179.50 172.76L204.00 172.52L228.50 174.20L253.00 177.08L277.50 186.92L302.00 188.84" class="head-profile" pathLength="1"/>
+</g>
 </g>
 <g class="case case-a">
 <g transform="translate(26 20)" class="input-card">
@@ -166,29 +173,32 @@
 <text x="14" y="170" class="query-text">“Again in the studio, the man</text>
 <text x="14" y="187" class="query-text">and the woman are talking.”</text>
 </g>
-<g transform="translate(26 729)" class="inference-card">
-<rect class="card" width="328" height="231" rx="15"/>
+<g transform="translate(26 747)" class="inference-card">
+<rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<text x="14" y="55" class="tiny-label">PREDICTED TIME RANGES</text>
-<rect x="14" y="68" width="300" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="97" class="mono">0 s</text>
-<text x="314" y="97" class="mono" text-anchor="end">165.8 s</text>
+<text x="14" y="52" class="small">Start + End select the interval</text>
+<text x="14" y="71" class="small">In-span Membership scores drive confidence</text>
+<text x="14" y="95" class="tiny-label">PREDICTED TIME RANGES</text>
+<rect x="14" y="108" width="300" height="8" rx="4" fill="#e3dce8"/>
+<text x="14" y="133" class="mono">0 s</text>
+<text x="314" y="133" class="mono" text-anchor="end">165.8 s</text>
 <g class="prediction">
-<rect class="range-fill" x="23.59" y="68" width="32.75" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M23.59 64v16 M56.34 64v16"/>
-<rect class="match-tile" x="14" y="110" width="300" height="26" rx="6"/>
-<text x="24" y="128" class="mono">MATCH 1</text>
-<text x="304" y="128" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
-<rect class="range-fill" x="293.01" y="68" width="13.21" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M293.01 64v16 M306.22 64v16"/>
-<rect class="match-tile" x="14" y="143" width="300" height="26" rx="6"/>
-<text x="24" y="161" class="mono">MATCH 2</text>
-<text x="304" y="161" class="range-time" text-anchor="end">≈154.2–161.5 s</text>
-<text x="14" y="192" class="score">2 moments · 94.3% IoU</text>
+<rect class="range-fill" x="23.59" y="108" width="32.75" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M23.59 104v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M56.34 104v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="144" width="300" height="26" rx="6"/>
+<text x="24" y="162" class="mono">MATCH 1</text>
+<text x="304" y="162" class="range-time" text-anchor="end">≈5.3–23.4 s</text>
+<rect class="range-fill" x="293.01" y="108" width="13.21" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M293.01 104v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M306.22 104v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="177" width="300" height="26" rx="6"/>
+<text x="24" y="195" class="mono">MATCH 2</text>
+<text x="304" y="195" class="range-time" text-anchor="end">≈154.2–161.5 s</text>
+<text x="14" y="225" class="score">2 moments · 94.3% IoU</text>
 </g>
-<text x="14" y="215" class="small">Slot boundaries and membership confidence</text>
 </g>
-<g transform="translate(26 983)" class="training-card">
+<g transform="translate(26 1014)" class="training-card">
 <rect class="card" width="328" height="147" rx="15"/>
 <text x="14" y="29" class="stage-label">TRAINING</text>
 <text x="14" y="51" class="small">Match slots to annotated moments.</text>
@@ -221,24 +231,26 @@
 <text x="14" y="151" class="stage-label">QUERY</text>
 <text x="14" y="170" class="query-text">“Install the new faucet.”</text>
 </g>
-<g transform="translate(26 729)" class="inference-card">
-<rect class="card" width="328" height="231" rx="15"/>
+<g transform="translate(26 747)" class="inference-card">
+<rect class="card" width="328" height="244" rx="15"/>
 <text x="14" y="29" class="stage-label">INFERENCE</text>
-<text x="14" y="55" class="tiny-label">PREDICTED TIME RANGES</text>
-<rect x="14" y="68" width="300" height="8" rx="4" fill="#e3dce8"/>
-<text x="14" y="97" class="mono">0 s</text>
-<text x="314" y="97" class="mono" text-anchor="end">175.1 s</text>
+<text x="14" y="52" class="small">Start + End select the interval</text>
+<text x="14" y="71" class="small">In-span Membership scores drive confidence</text>
+<text x="14" y="95" class="tiny-label">PREDICTED TIME RANGES</text>
+<rect x="14" y="108" width="300" height="8" rx="4" fill="#e3dce8"/>
+<text x="14" y="133" class="mono">0 s</text>
+<text x="314" y="133" class="mono" text-anchor="end">175.1 s</text>
 <g class="prediction">
-<rect class="range-fill" x="130.16" y="68" width="41.12" height="8" rx="4" fill="#4b2e83"/>
-<path class="boundary-pin" d="M130.16 64v16 M171.28 64v16"/>
-<rect class="match-tile" x="14" y="110" width="300" height="26" rx="6"/>
-<text x="24" y="128" class="mono">MATCH 1</text>
-<text x="304" y="128" class="range-time" text-anchor="end">≈67.8–91.8 s</text>
-<text x="14" y="192" class="score">1 moment · 98.0% IoU</text>
+<rect class="range-fill" x="130.16" y="108" width="41.12" height="8" rx="4" fill="#4b2e83"/>
+<path class="boundary-pin" d="M130.16 104v16" stroke="#85754d"/>
+<path class="boundary-pin" d="M171.28 104v16" stroke="#6d5987"/>
+<rect class="match-tile" x="14" y="144" width="300" height="26" rx="6"/>
+<text x="24" y="162" class="mono">MATCH 1</text>
+<text x="304" y="162" class="range-time" text-anchor="end">≈67.8–91.8 s</text>
+<text x="14" y="225" class="score">1 moment · 98.0% IoU</text>
 </g>
-<text x="14" y="215" class="small">Slot boundaries and membership confidence</text>
 </g>
-<g transform="translate(26 983)" class="training-card">
+<g transform="translate(26 1014)" class="training-card">
 <rect class="card" width="328" height="147" rx="15"/>
 <text x="14" y="29" class="stage-label">TRAINING</text>
 <text x="14" y="51" class="small">Match slots to annotated moments.</text>

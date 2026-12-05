@@ -252,6 +252,7 @@ h1 span { display: block; }
 .results-section > .findings { margin-inline: max(0px, calc((100% - 76rem) / 2)); }
 
 .findings { display: grid; max-width: 55rem; gap: .95rem; }
+.results-section > .findings { margin-top: 1.8rem; }
 
 .table-note { margin: 1.8rem 0 .65rem; color: var(--muted); font-size: .9375rem; }
 .benchmark-table {

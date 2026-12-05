@@ -6,7 +6,7 @@
   <meta name="description" content="Ground Any Moment adapts pretrained vision–language models to localize when events occur in video.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Ground Any Moment | Temporal Video Grounding</title>
-  <link rel="stylesheet" href="styles.css?v=b067cffc0e">
+  <link rel="stylesheet" href="styles.css?v=0263f82606">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body id="top">
@@ -58,8 +58,8 @@
 
       <figure class="shell grounding-overview">
         <picture>
-          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=37a01047c8" width="380" height="1148">
-          <img src="assets/grounding-overview.svg?v=538f083ce2" width="1120" height="403" alt="Video frames and a text query flow through the GAM backbone and temporal heads. Inference highlights the predicted time ranges, and the training branch shows the annotated intervals used to build supervision targets.">
+          <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=f2cc8d3f33" width="380" height="1179">
+          <img src="assets/grounding-overview.svg?v=f3fa1718d8" width="1120" height="403" alt="GAM scores video frames in parallel with its start, end, and membership heads. Inference decodes the endpoints and uses membership scores inside the interval for confidence. A branch shows the annotated training targets.">
         </picture>
         <figcaption>GAM’s video-to-interval pipeline with precomputed predictions on OMTG-Bench and COIN.</figcaption>
       </figure>
@@ -132,25 +132,6 @@
         <h2 id="results-title">Main Results</h2>
         <p>Single- and multi-moment grounding across nine benchmarks and 27 baselines.</p>
       </div>
-      <div class="findings">
-        <article class="finding">
-          <h3>GAM outperforms all baselines overall</h3>
-          <p>GAM 0.8B reaches <strong>44.4 average mIoU</strong> and 43.5 R1@0.5, compared with 43.5 and 43.5 for Qwen3.6-27B. It improves on TimeLens2-8B by 2.3 mIoU and 2.6 R1@0.5 points.</p>
-        </article>
-        <article class="finding">
-          <h3>Scaling improves grounding ability</h3>
-          <p>Average mIoU rises from 44.4 to 45.9 to <strong>47.8</strong> as GAM scales from 0.8B to 2B to 4B. Both metrics improve on every single-moment setting, and GAM 4B achieves the highest average R1@0.5 at 48.2.</p>
-        </article>
-        <article class="finding">
-          <h3>GAM-High rivals GAM 4B</h3>
-          <p>With post-backbone spatial pooling, GAM-High 0.8B reaches <strong>47.9 average mIoU</strong> and 48.0 R1@0.5, close to GAM 4B’s 47.8 and 48.2. It improves both metrics over GAM 0.8B in nine of ten evaluation settings.</p>
-        </article>
-        <article class="finding">
-          <h3>GAM outperforms same-data Qwen3.5-0.8B SFT</h3>
-          <p>GAM 0.8B reaches 44.4 mIoU and 43.5 R1@0.5, compared with 38.8 and 39.0 for the autoregressive baseline fine-tuned on the same data. <strong>GAM-High improves both metrics in all ten settings.</strong></p>
-        </article>
-      </div>
-
       <p class="table-note" id="main-table-note">Scores are percentages. Avg. is the mean over ten evaluation settings. Δ vs. Base is the change from the corresponding Qwen3.5 base. Each pair shows mIoU and R1@0.5.</p>
       <div class="benchmark-table" role="region" aria-label="Benchmark results table">
         <table role="table" class="main-table" aria-describedby="main-table-note">
@@ -686,6 +667,25 @@
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="findings">
+        <article class="finding">
+          <h3>GAM outperforms all baselines overall</h3>
+          <p>GAM 0.8B reaches <strong>44.4 average mIoU</strong> and 43.5 R1@0.5, compared with 43.5 and 43.5 for Qwen3.6-27B. It improves on TimeLens2-8B by 2.3 mIoU and 2.6 R1@0.5 points.</p>
+        </article>
+        <article class="finding">
+          <h3>Scaling improves grounding ability</h3>
+          <p>Average mIoU rises from 44.4 to 45.9 to <strong>47.8</strong> as GAM scales from 0.8B to 2B to 4B. Both metrics improve on every single-moment setting, and GAM 4B achieves the highest average R1@0.5 at 48.2.</p>
+        </article>
+        <article class="finding">
+          <h3>GAM-High rivals GAM 4B</h3>
+          <p>With post-backbone spatial pooling, GAM-High 0.8B reaches <strong>47.9 average mIoU</strong> and 48.0 R1@0.5, close to GAM 4B’s 47.8 and 48.2. It improves both metrics over GAM 0.8B in nine of ten evaluation settings.</p>
+        </article>
+        <article class="finding">
+          <h3>GAM outperforms same-data Qwen3.5-0.8B SFT</h3>
+          <p>GAM 0.8B reaches 44.4 mIoU and 43.5 R1@0.5, compared with 38.8 and 39.0 for the autoregressive baseline fine-tuned on the same data. <strong>GAM-High improves both metrics in all ten settings.</strong></p>
+        </article>
       </div>
     </section>
   </main>
