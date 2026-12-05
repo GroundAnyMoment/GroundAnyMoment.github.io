@@ -3,93 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A video model can recognize an action. How can it find the start and end of every occurrence? Ground Any Moment predicts those intervals directly.">
+  <meta name="description" content="The Ground Any Moment blog is coming soon.">
   <meta name="theme-color" content="#fbfaf7">
-  <title>Now You See It, Now you Ground It: Temporal Grounding with Vision-Language Models</title>
-  <link rel="stylesheet" href="styles.css?v=c5d324193a">
-  <script src="main.js?v=b33f324834" defer></script>
+  <title>Blog | Ground Any Moment</title>
+  <link rel="stylesheet" href="styles.css?v=3e661615cb">
 </head>
-<body class="blog-page" id="top">
-  <a class="skip-link" href="#blog-content">Skip to post</a>
+<body>
+  <a class="skip-link" href="#blog-content">Skip to content</a>
 
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="index.html">Ground Any Moment</a>
-      <nav class="site-nav" aria-label="Blog links">
-        <a href="#method">How it works</a>
-        <a href="#results">Results</a>
+      <nav class="site-nav" aria-label="Site navigation">
         <a href="index.html">Project page</a>
       </nav>
     </div>
   </header>
 
   <main class="shell blog-main" id="blog-content">
-    <article class="blog-article" aria-labelledby="blog-title">
-      <header class="blog-header">
-        <h1 id="blog-title"><span>Now You See It, Now you Ground It:</span> <span>Temporal Grounding with Vision-Language Models</span></h1>
-        <p class="blog-byline">Zhengyu Hu, Jieyu Zhang, Ziqi Gao, Ranjay Krishna, and Radha Poovendran</p>
-        <p class="blog-affiliation">University of Washington</p>
-      </header>
-
-      <div class="blog-lead">
-        <p>A video assistant can watch a furniture assembly tutorial and tell you that the person is tightening screws. If you’re following along, you might ask it to take you straight to <em>each</em> tightening step. Now it needs the start and end of every occurrence, even when the steps look nearly identical. Finding those intervals from a natural-language request is temporal video grounding.</p>
-        <p>Pretrained vision–language models (VLMs) can connect a question to what happens on screen. Today's VLM-based grounders usually answer with timestamps written as text. Dedicated grounders can predict intervals directly, typically from separately extracted video and text features. <strong>Can a pretrained VLM use what it understands about the video and query together to find and score each interval directly?</strong></p>
-      </div>
-
-      <section class="thread-post" id="method" aria-labelledby="method-title">
-        <h2 id="method-title"><span class="thread-number">1/4</span> Find each occurrence inside the VLM</h2>
-        <p>Ground Any Moment (GAM) adds learnable tokens called <em>moment slots</em>. Each slot sees the video and query as the VLM encodes them together and can pick up evidence for a different occurrence. The start, end, and membership heads make their predictions in parallel. Start and end scores set the boundaries, and membership scores inside the span give it a confidence.</p>
-        <p>Does it matter where we add the slots? On OMTG-Bench, adding them inside the VLM improves mIoU by <strong>7.16 points after one epoch</strong> over adding them after the backbone, with the same heads and training data.</p>
-        <figure class="blog-figure">
-          <picture>
-            <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=497b8b2e49" width="380" height="1011">
-            <img src="assets/grounding-overview.svg?v=66c3049fb3" width="1120" height="288" alt="GAM returns two separated time spans for a studio conversation query and one span for a faucet installation query.">
-          </picture>
-          <figcaption>GAM returns one interval for the faucet installation and two separate intervals for the repeated studio conversation.</figcaption>
-        </figure>
-      </section>
-
-      <section class="thread-post" id="confidence" aria-labelledby="confidence-title">
-        <h2 id="confidence-title"><span class="thread-number">2/4</span> Which interval should we trust?</h2>
-        <p>Two slots can both find a tightening step, but one might include the time spent reaching for the next screw. During training, more overlap with the labeled span earns a higher confidence target.</p>
-        <p>Giving all positive matches the same target yields 34.19 average mIoU on four datasets. Using overlap-aware targets raises that to <strong>43.25</strong>.</p>
-      </section>
-
-      <section class="thread-post" id="resolution" aria-labelledby="resolution-title">
-        <h2 id="resolution-title"><span class="thread-number">3/4</span> Keep the visual cues that mark a boundary</h2>
-        <p>Knowing when tightening stops can depend on a small cue, such as the screwdriver lifting off the screw. Pooling features within each frame before the VLM saves compute. GAM-High delays that pooling until after the backbone, so the query and slots can use those details during encoding.</p>
-        <p>GAM-High 0.8B reaches <strong>47.9 average mIoU</strong>, on par with GAM 4B at <strong>47.8</strong>. It improves both metrics over standard GAM 0.8B in nine of ten settings.</p>
-      </section>
-
-      <section class="thread-post" id="results" aria-labelledby="results-title">
-        <h2 id="results-title"><span class="thread-number">4/4</span> How far can a 0.8B model go?</h2>
-        <p>We fine-tuned a Qwen3.5-0.8B model on the same data to write timestamps. Across nine benchmarks, it reaches 38.8 average mIoU. GAM 0.8B reaches <strong>44.4</strong>, also edging ahead of Qwen3.6-27B at 43.5 while using about <strong>3% of its parameters</strong> and <strong>8.7% of its inference FLOPs</strong> (57.41 TFLOPs per query).</p>
-        <table class="blog-results">
-          <caption>Average grounding scores (%)</caption>
-          <thead>
-            <tr><th scope="col">Model</th><th scope="col">mIoU</th><th scope="col">R1@0.5</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">Qwen3.5-0.8B SFT</th><td>38.8</td><td>39.0</td></tr>
-            <tr><th scope="row">Qwen3.6-27B</th><td>43.5</td><td>43.5</td></tr>
-            <tr class="gam-result"><th scope="row">GAM 0.8B</th><td><strong>44.4</strong></td><td>43.5</td></tr>
-          </tbody>
-        </table>
-        <figure class="figure comparison blog-figure" data-pdf-figure="assets/flops-performance.pdf">
-          <div class="chart-preview">
-            <img src="assets/flops-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="GAM and GAM-High are above the VLM baselines’ performance–FLOPs frontier in mIoU and R1 at IoU 0.5.">
-          </div>
-          <figcaption>Accuracy versus inference FLOPs. <a href="index.html#efficiency">Parameter comparison</a> · <a href="index.html#results">Full benchmark table</a></figcaption>
-        </figure>
-      </section>
-
-      <p class="thread-links"><a href="index.html#method">Architecture and training</a> · <a href="index.html#citation">BibTeX</a> · <a href="index.html#contact">Contact</a></p>
-    </article>
+    <h1>Blog</h1>
+    <p>Coming soon.</p>
   </main>
-
-  <footer class="shell site-footer">
-    <a class="brand" href="index.html">Ground Any Moment</a>
-    <span>University of Washington</span>
-  </footer>
 </body>
 </html>
