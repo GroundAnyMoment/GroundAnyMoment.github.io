@@ -367,18 +367,10 @@ h1 span { display: block; }
 .blog-article { font-size: 1.0625rem; line-height: 1.65; }
 .blog-article a { color: var(--accent); text-underline-offset: .17em; }
 .blog-header { padding-bottom: 1.5rem; border-bottom: 1px solid var(--gold); }
-.blog-header h1 { max-width: 54rem; font-size: clamp(2.2rem, 5.4vw, 4.25rem); text-wrap: pretty; }
-.blog-deck { margin-top: .8rem; color: var(--muted); font-size: clamp(1.12rem, 2vw, 1.32rem); line-height: 1.45; }
+.blog-header h1 { font-size: clamp(2rem, 4.15vw, 3rem); }
 .blog-byline { margin-top: 1rem; font-size: .98rem; font-weight: 650; }
 .blog-affiliation { color: var(--muted); font-size: .9375rem; }
 .blog-article :where(p, ol) { max-width: 49rem; }
-
-.blog-summary {
-  margin-top: 1.55rem;
-  padding: .9rem 1.05rem;
-  border-left: 3px solid var(--gold);
-  background: var(--paper);
-}
 
 .blog-article section { margin-top: clamp(2rem, 5vw, 3.75rem); }
 .blog-article h2, .blog-article h3 { font-family: var(--serif); font-weight: 650; line-height: 1.2; }
@@ -386,6 +378,7 @@ h1 span { display: block; }
 .blog-article h3 { margin: 1.7rem 0 .55rem; font-size: clamp(1.23rem, 2vw, 1.5rem); }
 .blog-article section p + p { margin-top: .8rem; }
 .blog-article ol { margin-block: .85rem 0; padding-left: 1.35rem; }
+.blog-article ol + p { margin-top: .8rem; }
 .blog-article li + li { margin-top: .6rem; }
 .blog-ref { margin-inline-start: .2em; font-size: .75em; line-height: 0; }
 .blog-references { font-size: .9375rem; }
