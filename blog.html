@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ground Any Moment combines query-conditioned moment slots, structured localization supervision, and high-resolution video encoding for temporal video grounding.">
+  <meta name="description" content="Ground Any Moment in four short posts, from moment slots to accurate video grounding with a 0.8B model.">
   <meta name="theme-color" content="#fbfaf7">
   <title>Now You See It, Now you Ground It: Temporal Grounding with Vision-Language Models</title>
-  <link rel="stylesheet" href="styles.css?v=c4a751b4d8">
+  <link rel="stylesheet" href="styles.css?v=8354e34b3c">
   <script src="main.js?v=b33f324834" defer></script>
 </head>
 <body class="blog-page" id="top">
-  <a class="skip-link" href="#blog-content">Skip to article</a>
+  <a class="skip-link" href="#blog-content">Skip to post</a>
 
   <header class="site-header">
     <div class="shell header-inner">
       <a class="brand" href="index.html">Ground Any Moment</a>
-      <nav class="site-nav" aria-label="Blog sections">
-        <a href="#method">Method</a>
+      <nav class="site-nav" aria-label="Blog links">
+        <a href="#method">How it works</a>
         <a href="#results">Results</a>
         <a href="index.html">Project page</a>
       </nav>
@@ -31,116 +31,58 @@
         <p class="blog-affiliation">University of Washington</p>
       </header>
 
-      <section id="problem" aria-labelledby="problem-title">
-        <h2 id="problem-title">Introduction</h2>
-        <p>Consider a video of someone assembling furniture. A vision–language model (VLM) might recognize that the person tightens a screw. Locating that action requires knowing when tightening begins and ends, separating it from nearby assembly steps, and finding each occurrence when the person tightens several screws. This is the task of <strong>temporal video grounding</strong>. Given a video and a natural-language query, return the time intervals in which the described event occurs.</p>
-        <p>Existing approaches face complementary limitations. Specialized grounders such as Moment-DETR predict intervals from separately extracted video and language features, which limits how those features can interact during localization. Pretrained VLMs jointly represent video and language, and systems such as TimeLens2 use them to generate timestamps as text. That output leaves candidate intervals, boundaries, and confidence implicit in the generated sequence. In either approach, pooling can discard fine-grained visual cues needed to locate an event precisely.<sup class="blog-ref"><a href="#ref-moment-detr">[1]</a> <a href="#ref-timelens">[2]</a></sup></p>
-        <p>These limitations raise three questions.</p>
-        <ol>
-          <li>How can candidate moments be represented within a pretrained VLM?</li>
-          <li>How can those candidates predict precise boundaries and confidence?</li>
-          <li>How much spatial detail should joint video–language encoding preserve for localization?</li>
-        </ol>
-        <p>We introduce <strong>Ground Any Moment (GAM)</strong>, a framework that turns pretrained VLMs into structured temporal grounders. GAM addresses the three questions with query-conditioned moment slots, structured localization supervision, and high-resolution video encoding.</p>
-      </section>
+      <p class="thread-brief"><strong>TL;DR.</strong> Ground Any Moment (GAM) predicts when an event happens in a video, including when it happens more than once. GAM 0.8B reaches <strong>44.4 average mIoU</strong> across nine benchmarks using <strong>8.7% of the inference FLOPs</strong> of Qwen3.6-27B.</p>
 
-      <section id="method" aria-labelledby="method-title">
-        <h2 id="method-title">Ground Any Moment</h2>
-        <figure class="figure method-figure blog-figure">
-          <img src="assets/framework.webp" width="1600" height="817" loading="lazy" decoding="async" alt="Video, query, and moment slots enter a shared VLM. Three temporal heads predict boundaries and frame membership. Training supervises boundaries, membership, and confidence.">
-          <figcaption>GAM jointly encodes video, text, and moment slots. The same backbone supplies the slot and frame states used to predict time intervals and confidence.</figcaption>
+      <p class="thread-hook">A model can tell you that someone is tightening screws in a video. Can it tell you when <em>each</em> screw was tightened?</p>
+
+      <section class="thread-post" id="method" aria-labelledby="method-title">
+        <h2 id="method-title"><span class="thread-number">1/4</span> Give each candidate moment a slot</h2>
+        <p>GAM puts learnable moment slots alongside the video and query tokens inside a pretrained VLM. Each slot proposes an occurrence. Start and end scores choose its boundaries, and membership scores within the span give it a confidence. All slots make their predictions in parallel.</p>
+        <p>On OMTG-Bench, jointly encoding the slots improves mIoU by <strong>7.16 points after one epoch</strong> over adding them after the backbone, with the same temporal heads and training data.</p>
+        <figure class="blog-figure">
+          <picture>
+            <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=497b8b2e49" width="380" height="1011">
+            <img src="assets/grounding-overview.svg?v=66c3049fb3" width="1120" height="288" alt="GAM returns two separated time spans for a studio conversation query and one span for a faucet installation query.">
+          </picture>
+          <figcaption>One match for the faucet installation, two for the studio conversation. Both are precomputed GAM predictions.</figcaption>
         </figure>
-
-        <h3 id="slot-placement">Query-conditioned moment slots</h3>
-        <p>We introduce a set of learnable embeddings called <strong>moment slots</strong> and place them in the backbone alongside video and query tokens. The initial embeddings are shared across videos. Joint encoding makes each slot state specific to the current video and query, so it can represent a candidate occurrence. Multiple slots can propose multiple occurrences in the same forward pass.</p>
-        <p>Each slot and each frame state enter three parallel heads. The start and end heads score possible boundaries, and the membership head scores how strongly each frame belongs to the candidate event. To decode a slot, GAM selects the valid start–end pair with the highest combined boundary score. It then averages the raw membership scores within that interval and maps the average to a confidence. These are the scored candidates that GAM ranks and filters to produce the final intervals.</p>
-
-        <h3 id="confidence">Structured localization and IoU-aware confidence</h3>
-        <p>A candidate can identify the right event and still cover too much or too little of it. GAM uses boundary supervision to teach the endpoints, frame-membership supervision to teach the span, and IoU-aware presence supervision to tie confidence to the quality of localization. For a positive slot, the confidence target is <strong>0.25 + 0.75 × IoU</strong>, where temporal IoU is the intersection divided by the union of the predicted and annotated spans.</p>
-        <p>Multi-scale anchors guide which slots receive supervision from each annotated interval. This supports events with different durations and gives repeated occurrences separate candidates. During inference, overlapping candidates can support each other through confidence-weighted voting. For multi-moment queries, temporal non-maximum suppression removes redundant spans while retaining distinct occurrences.</p>
-
-        <h3 id="resolution">High-resolution video encoding</h3>
-        <p>The distinction between two nearby steps can depend on a small object or a change in how someone handles it. Standard GAM pools spatial tokens within a frame before they enter the backbone. GAM-High keeps those tokens through joint encoding and pools afterward. This gives the language query and moment slots access to finer visual cues while their representations are being formed. Both variants use the same temporal grid. GAM-High changes how much spatial information the backbone sees at each position.</p>
       </section>
 
-      <section id="results" aria-labelledby="results-title">
-        <h2 id="results-title">Results across nine benchmarks</h2>
-        <p>We evaluate GAM against 27 baselines on nine benchmarks covering single- and multi-moment grounding. The averages below span ten evaluation settings, including two ProcObject subsets. For a single-moment query, overlap is measured on the top-ranked interval. For multi-moment queries, the evaluation compares the unions of predicted and annotated frames.</p>
+      <section class="thread-post" id="confidence" aria-labelledby="confidence-title">
+        <h2 id="confidence-title"><span class="thread-number">2/4</span> Give precise intervals higher confidence</h2>
+        <p>Two slots can find the same event with different boundaries. During training, GAM gives higher confidence targets to intervals with more overlap with the annotation. Multi-scale anchors help assign slots to events of different durations.</p>
+        <p>In the confidence-target ablation, switching from binary targets to IoU-aware targets raises average mIoU from <strong>34.19 to 43.25</strong>.</p>
+      </section>
+
+      <section class="thread-post" id="resolution" aria-labelledby="resolution-title">
+        <h2 id="resolution-title"><span class="thread-number">3/4</span> Keep spatial detail through the backbone</h2>
+        <p>GAM pools spatial tokens before joint video–language encoding. GAM-High pools afterward, so the query and slots can use fine-grained visual cues during encoding.</p>
+        <p>GAM-High 0.8B reaches <strong>47.9 average mIoU</strong>, on par with GAM 4B at <strong>47.8</strong>. It improves both metrics over standard GAM 0.8B in nine of ten settings.</p>
+      </section>
+
+      <section class="thread-post" id="results" aria-labelledby="results-title">
+        <h2 id="results-title"><span class="thread-number">4/4</span> 0.8B parameters, 44.4 average mIoU</h2>
+        <p>GAM 0.8B beats Qwen3.6-27B on average mIoU with about <strong>3% of its parameters</strong> and <strong>57.41 TFLOPs per query</strong>. It also beats a same-data Qwen3.5-0.8B model fine-tuned to generate timestamps.</p>
         <table class="blog-results">
-          <caption>Average grounding scores across ten evaluation settings (%)</caption>
+          <caption>Average grounding scores (%)</caption>
           <thead>
             <tr><th scope="col">Model</th><th scope="col">mIoU</th><th scope="col">R1@0.5</th></tr>
           </thead>
           <tbody>
             <tr><th scope="row">Qwen3.5-0.8B SFT</th><td>38.8</td><td>39.0</td></tr>
-            <tr><th scope="row">TimeLens2-8B</th><td>42.2</td><td>40.9</td></tr>
             <tr><th scope="row">Qwen3.6-27B</th><td>43.5</td><td>43.5</td></tr>
-            <tr class="gam-result"><th scope="row">GAM 0.8B</th><td>44.4</td><td>43.5</td></tr>
-            <tr class="gam-result"><th scope="row">GAM 2B</th><td>45.9</td><td>45.5</td></tr>
-            <tr class="gam-result"><th scope="row">GAM 4B</th><td>47.8</td><td><strong>48.2</strong></td></tr>
-            <tr class="gam-result"><th scope="row">GAM-High 0.8B</th><td><strong>47.9</strong></td><td>48.0</td></tr>
+            <tr class="gam-result"><th scope="row">GAM 0.8B</th><td><strong>44.4</strong></td><td>43.5</td></tr>
           </tbody>
         </table>
-        <p>GAM 0.8B reaches <strong>44.4 average mIoU</strong> and <strong>43.5 R1@0.5</strong>. The same-data Qwen3.5-0.8B SFT baseline, trained to generate timestamps, reaches 38.8 and 39.0. Scaling GAM to 4B raises both averages. GAM-High reaches 47.9 mIoU and 48.0 R1@0.5 at 0.8B, close to GAM 4B on both metrics. On LongVALE, late pooling raises the 0.8B model from 44.0 to 53.0 mIoU. <a href="index.html#results">Full benchmark table</a></p>
-      </section>
-
-      <section id="efficiency" aria-labelledby="efficiency-title">
-        <h2 id="efficiency-title">Parameter and computing efficiency</h2>
-        <p>GAM 0.8B uses about <strong>3% of the parameters</strong> of Qwen3.6-27B and scores 44.42 mIoU, compared with 43.50 for Qwen3.6-27B. The two models have the same R1@0.5 at the reported precision.</p>
-        <figure class="figure comparison blog-figure" data-pdf-figure="assets/model-size-performance.pdf">
-          <div class="chart-preview">
-            <img src="assets/model-size-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Average mIoU and R1 at IoU 0.5 plotted against parameter count for GAM and VLM baselines.">
-          </div>
-          <figcaption>Parameter efficiency. GAM and GAM-High are above the VLM baselines’ Pareto frontier on both metrics.</figcaption>
-        </figure>
-        <p>Measured over up to 200 sampled queries per benchmark, GAM 0.8B uses <strong>57.41 TFLOPs per query</strong>, or <strong>8.7% of the inference FLOPs</strong> of Qwen3.6-27B. The FLOP comparison also accounts for the longer visual sequence used by GAM-High.</p>
         <figure class="figure comparison blog-figure" data-pdf-figure="assets/flops-performance.pdf">
           <div class="chart-preview">
-            <img src="assets/flops-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="Average mIoU and R1 at IoU 0.5 plotted against inference TFLOPs per query for GAM and VLM baselines.">
+            <img src="assets/flops-performance.webp" width="1840" height="565" loading="lazy" decoding="async" alt="GAM and GAM-High are above the VLM baselines’ performance–FLOPs frontier in mIoU and R1 at IoU 0.5.">
           </div>
-          <figcaption>Computing efficiency. GAM and GAM-High are above the measured VLM baseline frontier when the horizontal axis is inference FLOPs.</figcaption>
+          <figcaption>Accuracy versus inference FLOPs. <a href="index.html#efficiency">Parameter comparison</a> · <a href="index.html#results">Full benchmark table</a></figcaption>
         </figure>
       </section>
 
-      <section id="ablations" aria-labelledby="ablations-title">
-        <h2 id="ablations-title">Ablations</h2>
-        <h3>Encoding slots inside the backbone</h3>
-        <p>On OMTG-Bench, we compare jointly encoded slots with an external temporal decoder using the same 0.8B backbone, temporal heads, and training protocol. In-backbone slots improve mIoU and R1@0.5 at all three checkpoints. Their two-epoch checkpoint scores higher than the external decoder’s three-epoch checkpoint on both metrics.</p>
-        <figure class="figure comparison blog-figure">
-          <img src="assets/slot-placement.webp" width="1600" height="713" loading="lazy" decoding="async" alt="In-backbone slot scores for mIoU and R1 at IoU 0.5 on OMTG-Bench exceed external temporal decoder scores across three training epochs.">
-          <figcaption>In-backbone and external-decoder slot placement on OMTG-Bench.</figcaption>
-        </figure>
-        <h3>Training the confidence score</h3>
-        <p>Replacing a binary positive presence target with the IoU-aware target raises average mIoU from <strong>34.19 to 43.25</strong> in the 0.8B ablation. The gain is about 9.1 points. COIN and LongVALE improve in this setting, while ST-Evidence favors the binary target.</p>
-      </section>
-
-      <section id="examples" aria-labelledby="examples-title">
-        <h2 id="examples-title">Examples of single- and multi-moment grounding</h2>
-        <p>For “Install the new faucet” on COIN, GAM returns approximately <strong>67.8–91.8 seconds</strong>, with 98.0% IoU. On OMTG-Bench, a separate query asks when a man and woman are talking in a studio. GAM finds the two conversations at <strong>5.3–23.4 seconds</strong> and <strong>154.2–161.5 seconds</strong>, with 94.3% frame-set IoU. The latter returns both occurrences and leaves the intervening video outside the prediction.<sup class="blog-ref"><a href="#ref-coin">[3]</a> <a href="#ref-omtg">[4]</a></sup></p>
-        <figure class="blog-figure">
-          <picture>
-            <source media="(max-width: 42rem)" srcset="assets/grounding-overview-mobile.svg?v=497b8b2e49" width="380" height="1011">
-            <img src="assets/grounding-overview.svg?v=66c3049fb3" width="1120" height="288" loading="lazy" decoding="async" alt="GAM returns one interval for the faucet installation and two separated intervals for the studio conversations.">
-          </picture>
-          <figcaption>Precomputed GAM 0.8B predictions on COIN and OMTG-Bench.</figcaption>
-        </figure>
-      </section>
-
-      <section id="references" aria-labelledby="references-title">
-        <h2 id="references-title">References</h2>
-        <ol class="blog-references">
-          <li id="ref-moment-detr">Lei, Berg, and Bansal, 2021. <a href="https://arxiv.org/abs/2107.09609">QVHighlights: Detecting Moments and Highlights in Videos via Natural Language Queries</a>.</li>
-          <li id="ref-timelens">Zhu et al., 2026. <a href="https://arxiv.org/abs/2607.17423">TimeLens2: Generalist Video Temporal Grounding with Multimodal LLMs</a>.</li>
-          <li id="ref-coin">Tang et al., 2019. <a href="https://arxiv.org/abs/1903.02874">COIN: A Large-scale Dataset for Comprehensive Instructional Video Analysis</a>.</li>
-          <li id="ref-omtg">Xu et al., 2026. <a href="https://arxiv.org/abs/2606.06294">Towards One-to-Many Temporal Grounding</a>.</li>
-        </ol>
-      </section>
-
-      <section id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Contact and citation</h2>
-        <p>For questions or feedback, contact <a href="mailto:zhu7@uw.edu">Zhengyu Hu</a> or <a href="mailto:jieyuz2@cs.washington.edu">Jieyu Zhang</a>.</p>
-        <p><a href="index.html#citation">BibTeX on the project page</a></p>
-      </section>
+      <p class="thread-links"><a href="index.html#method">Architecture and training</a> · <a href="index.html#citation">BibTeX</a> · <a href="index.html#contact">Contact</a></p>
     </article>
   </main>
 

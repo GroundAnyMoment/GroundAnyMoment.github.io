@@ -370,18 +370,34 @@ h1 span { display: block; }
 .blog-header h1 { font-size: clamp(2rem, 4.15vw, 3rem); }
 .blog-byline { margin-top: 1rem; font-size: .98rem; font-weight: 650; }
 .blog-affiliation { color: var(--muted); font-size: .9375rem; }
-.blog-article :where(p, ol) { max-width: 49rem; }
+.blog-article p { max-width: 49rem; }
 
-.blog-article section { margin-top: clamp(2rem, 5vw, 3.75rem); }
-.blog-article h2, .blog-article h3 { font-family: var(--serif); font-weight: 650; line-height: 1.2; }
-.blog-article h2 { margin: 0 0 .8rem; font-size: clamp(1.65rem, 3.1vw, 2.3rem); }
-.blog-article h3 { margin: 1.7rem 0 .55rem; font-size: clamp(1.23rem, 2vw, 1.5rem); }
-.blog-article section p + p { margin-top: .8rem; }
-.blog-article ol { margin-block: .85rem 0; padding-left: 1.35rem; }
-.blog-article ol + p { margin-top: .8rem; }
-.blog-article li + li { margin-top: .6rem; }
-.blog-ref { margin-inline-start: .2em; font-size: .75em; line-height: 0; }
-.blog-references { font-size: .9375rem; }
+.thread-brief {
+  margin-top: 1.35rem;
+  padding: .65rem .9rem;
+  border-left: 3px solid var(--gold);
+  background: var(--paper);
+}
+
+.thread-hook { margin-top: 1rem; }
+
+.thread-post {
+  margin-top: 1.55rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.thread-post h2 {
+  margin: 0 0 .6rem;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.6vw, 1.95rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.thread-post p + p { margin-top: .6rem; }
+.thread-number { margin-inline-end: .25em; color: var(--accent); font-size: .75em; white-space: nowrap; }
+.thread-links { margin-top: 1.4rem; font-size: .9375rem; }
 
 .blog-figure { margin-block: 1.15rem 1.45rem; }
 .blog-figure img { width: 100%; height: auto; border-radius: .3rem; }
