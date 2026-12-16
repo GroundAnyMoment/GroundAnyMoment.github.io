@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="A seven-post research thread on how Ground Any Moment finds every occurrence of an action in video.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ground Any Moment | Research Thread">
+  <meta property="og:description" content="Can a video model find every time an action happens?">
+  <meta property="og:url" content="https://groundanymoment.github.io/thread.html">
+  <meta property="og:image" content="https://groundanymoment.github.io/assets/thread/01-ground-any-moment.webp">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="A footballer kicks a ball in three successive poses on the Ground Any Moment title graphic.">
+  <link rel="canonical" href="https://groundanymoment.github.io/thread.html">
+  <title>Ground Any Moment | Research Thread</title>
+  <style>
+    @font-face {
+      font-family: "Source Sans 3";
+      src: url("assets/source-sans-3.woff2") format("woff2");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Source Serif 4";
+      src: url("assets/source-serif-4.woff2") format("woff2");
+      font-weight: 400 700;
+      font-display: swap;
+    }
+
+    :root {
+      color-scheme: light;
+      --ink: #242123;
+      --muted: #534e50;
+      --accent: #4b2e83;
+      --gold: #b7a57a;
+      --border: #ded9d0;
+      --paper: #fbfaf7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      border-top: 3px solid var(--gold);
+      background: var(--paper);
+      color: var(--ink);
+      font: 1.125rem/1.5 "Source Sans 3", system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+
+    a {
+      color: var(--accent);
+      overflow-wrap: anywhere;
+      text-underline-offset: .2em;
+    }
+
+    a:hover { text-decoration-thickness: .12em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    .thread {
+      width: min(calc(100% - 2rem), 48rem);
+      margin-inline: auto;
+      padding-bottom: 3rem;
+    }
+
+    .thread-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem 1rem;
+      padding-block: 2rem 1.5rem;
+    }
+
+    .thread-label {
+      margin: 0 0 .3rem;
+      color: var(--accent);
+      font-size: .9375rem;
+      font-weight: 650;
+    }
+
+    h1 {
+      margin: 0;
+      font: 650 clamp(1.875rem, 4vw, 2.75rem)/1.15 "Source Serif 4", Georgia, serif;
+      letter-spacing: -.025em;
+    }
+
+    .project-link {
+      margin-block-end: .15rem;
+      font-size: 1rem;
+    }
+
+    .post {
+      padding: clamp(.875rem, 3vw, 1.5rem);
+      border: 1px solid var(--border);
+      border-radius: .85rem;
+      background: white;
+      scroll-margin-top: 1rem;
+    }
+
+    .post + .post { margin-top: 1rem; }
+    .post:target { border-color: var(--accent); }
+
+    .post p {
+      margin: 0 0 .75rem;
+      white-space: pre-wrap;
+    }
+
+    figure { margin: 1rem 0 0; }
+
+    .attachment {
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: .55rem;
+      cursor: zoom-in;
+    }
+
+    .attachment img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: inherit;
+    }
+
+    figcaption {
+      margin-top: .5rem;
+      color: var(--muted);
+      font-size: .9375rem;
+    }
+
+    dialog {
+      max-width: min(95vw, 110rem);
+      max-height: 95vh;
+      padding: .5rem;
+      border: 0;
+      border-radius: .65rem;
+      background: white;
+      color: var(--ink);
+    }
+
+    dialog::backdrop { background: rgb(16 12 23 / 85%); }
+    dialog form { margin: 0 0 .5rem; text-align: right; }
+
+    dialog button {
+      padding: .3rem .8rem;
+      border: 1px solid var(--border);
+      border-radius: .35rem;
+      background: white;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    dialog button:hover { background: var(--paper); }
+
+    dialog img {
+      display: block;
+      max-width: 100%;
+      max-height: 80vh;
+      height: auto;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <main class="thread">
+    <header class="thread-header">
+      <div>
+        <p class="thread-label">Research thread</p>
+        <h1>Ground Any Moment</h1>
+      </div>
+      <a class="project-link" href="https://groundanymoment.github.io/">Project page <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <article class="post" id="p1" aria-label="Post 1 of 7">
+      <p>Can a video model find every time an action happens?</p>
+      <p>“Senegal clears the ball” works as a caption. But if you’re editing a highlight reel, you need to know exactly where each clearance starts and ends.</p>
+      <p>We built Ground Any Moment (GAM) to find them all in one pass. 🧵 1/7</p>
+      <figure>
+        <a class="attachment" href="assets/thread/01-ground-any-moment.webp">
+          <img src="assets/thread/01-ground-any-moment.webp" width="1920" height="1080" fetchpriority="high"
+               alt="A footballer appears in three successive poses as he kicks the ball. The paper title reads “Now You See It, Now you Ground It: Temporal Grounding with Vision-Language Models.” GAM-High 0.8B averaged 47.9 mIoU across nine benchmarks, 3.9 points ahead of GPT-6.1-Terra.">
+        </a>
+      </figure>
+    </article>
+
+    <article class="post" id="p2" aria-label="Post 2 of 7">
+      <p>2/7 Specialized models predict intervals but often encode video and text separately. Many vision-language models (VLMs) process them together, then generate timestamps as text.</p>
+      <p>Can a pretrained VLM predict both intervals directly, with a confidence score for each?</p>
+      <figure>
+        <a class="attachment" href="assets/thread/02-where-to-cut.webp">
+          <img src="assets/thread/02-where-to-cut.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="A request for every clearance by Senegal calls for two clips. The first pair of frames, at 18 and 27 seconds, belongs to the first clearance. The frame at 58.2 seconds is between plays. Frames at 87.5 and 94 seconds show the second clearance. An annotated 150-second Soccer-GMR timeline marks the two clips at 15–30 and 86.5–95 seconds. The intervals are human annotations from Figure 4.">
+        </a>
+      </figure>
+    </article>
+
+    <article class="post" id="p3" aria-label="Post 3 of 7">
+      <p>3/7 We add 32 learnable “moment slots” to Qwen3.5-0.8B. Each predicts where an event starts, where it ends and which frames belong to it.</p>
+      <p>GAM-High keeps each frame’s spatial detail until the video, query and slots have interacted. All 32 slots work in parallel.</p>
+      <figure>
+        <a class="attachment" href="assets/thread/03-moment-slots.webp">
+          <img src="assets/thread/03-moment-slots.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="Video frames, the query “Find every clearance” and 32 learnable slots enter the same Qwen3.5-0.8B backbone. GAM-High retains spatial detail during joint encoding. Each slot scores starts, ends and frame membership in parallel. The diagram shows eight candidate intervals out of 32.">
+        </a>
+      </figure>
+    </article>
+
+    <article class="post" id="p4" aria-label="Post 4 of 7">
+      <p>4/7 Plot accuracy against model size. GAM and GAM-High sit above the VLM Pareto frontier on both metrics.</p>
+      <p>GAM 0.8B beats Qwen3.6-27B on mIoU (44.42 vs. 43.50) with ~3% of its parameters.</p>
+      <p>GAM size   0.8B → 2B → 4B
+mIoU   44.4 → 45.9 → 47.8
+GAM 4B leads on R1@0.5 (48.2).</p>
+      <figure>
+        <a class="attachment" href="assets/thread/04-parameter-efficiency.webp">
+          <img src="assets/thread/04-parameter-efficiency.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="The project’s original parameter efficiency plots show average mIoU on the left and R1@0.5 on the right. All GAM stars lie above the VLM baselines’ Pareto frontier. The green star, GAM 0.8B, scores 44.42 mIoU vs. 43.50 for Qwen3.6-27B with about 3% of its parameters. As GAM grows from 0.8B to 2B to 4B, mIoU rises from 44.4 to 45.9 to 47.8. Both metrics improve at each step on every single-moment setting. GAM 4B has the best average R1@0.5 at 48.2. The red star marks GAM-High 0.8B.">
+        </a>
+        <figcaption><a href="assets/model-size-performance.webp">View the original model-size chart</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="post" id="p5" aria-label="Post 5 of 7">
+      <p>5/7 Now put inference FLOPs per query on the x-axis. GAM and GAM-High still sit above the VLM frontier in both plots.</p>
+      <p>GAM 0.8B scores 44.4 mIoU and 43.5 R1@0.5 at 57.41 TFLOPs per query, just 8.7% of Qwen3.6-27B’s compute. It leads all 27 baselines on average mIoU.</p>
+      <figure>
+        <a class="attachment" href="assets/thread/05-computing-efficiency.webp">
+          <img src="assets/thread/05-computing-efficiency.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="The project’s original computing efficiency plots show mIoU and R1@0.5 against inference TFLOPs per query. GAM and GAM-High sit above the VLM frontier on both plots. GAM 0.8B, the green star, reaches 44.42 mIoU at 57.41 TFLOPs per query, 8.7% of the compute used by Qwen3.6-27B. Its average R1@0.5 is 43.5. GAM 0.8B leads TimeLens2-8B by 2.3 mIoU points and 2.6 R1@0.5 points. The red star marks GAM-High 0.8B.">
+        </a>
+        <figcaption><a href="assets/flops-performance.webp">View the original inference FLOPs chart</a></figcaption>
+      </figure>
+    </article>
+
+    <article class="post" id="p6" aria-label="Post 6 of 7">
+      <p>6/7 We moved spatial pooling after the backbone. GAM-High 0.8B now rivals GAM 4B.</p>
+      <p>• mIoU  47.9 vs. 47.8
+• R1@0.5  48.0 vs. 48.2</p>
+      <p>GAM-High improves both metrics in 9/10 settings vs. GAM 0.8B and in all 10 vs. Qwen3.5-0.8B fine-tuned on the same data.</p>
+      <figure>
+        <a class="attachment" href="assets/thread/06-gam-high.webp">
+          <img src="assets/thread/06-gam-high.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="GAM-High 0.8B and GAM 4B are within 0.2 points on both metrics. GAM-High scores 47.9 mIoU and 48.0 R1@0.5, compared with 47.8 and 48.2 for GAM 4B. Orange blocks show that GAM-High improves both metrics over GAM 0.8B in nine of ten evaluation settings. Soccer-GMR is the exception. Blue blocks show that it improves both metrics in all ten settings over same-data Qwen3.5-0.8B SFT. GAM 0.8B scores 44.4 and 43.5 compared with 38.8 and 39.0 for SFT.">
+        </a>
+      </figure>
+    </article>
+
+    <article class="post" id="p7" aria-label="Post 7 of 7">
+      <p>7/7 Curious how a slot scores a frame? We animated the calculation on the project page. The blog walks through the soccer clip, and the paper has the full results.</p>
+      <p>📄 Paper <a href="https://arxiv.org/abs/2612.09057" rel="noopener" target="_blank">https://arxiv.org/abs/2612.09057</a>
+🌐 Project <a href="https://groundanymoment.github.io/" rel="noopener" target="_blank">https://groundanymoment.github.io/</a>
+📝 Blog <a href="https://groundanymoment.github.io/blog.html" rel="noopener" target="_blank">https://groundanymoment.github.io/blog.html</a></p>
+      <figure>
+        <a class="attachment" href="assets/thread/07-paper.webp">
+          <img src="assets/thread/07-paper.webp" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="Ground Any Moment, University of Washington. Authors Zhengyu Hu, Jieyu Zhang, Ziqi Gao, Ranjay Krishna and Radha Poovendran. A filmstrip shows assembly and football scenes. The QR code points to https://groundanymoment.github.io/. Paper on arXiv, 2612.09057.">
+        </a>
+      </figure>
+    </article>
+
+  </main>
+
+  <dialog id="image-viewer" aria-label="Enlarged figure">
+    <form method="dialog">
+      <button type="submit" autofocus>Close</button>
+    </form>
+    <img alt="">
+  </dialog>
+
+  <script>
+    const viewer = document.querySelector("#image-viewer");
+
+    if (typeof viewer.showModal === "function") {
+      const enlargedImage = viewer.querySelector("img");
+
+      for (const attachment of document.querySelectorAll(".attachment")) {
+        attachment.setAttribute("aria-haspopup", "dialog");
+        attachment.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+          event.preventDefault();
+          enlargedImage.alt = attachment.querySelector("img").alt;
+          enlargedImage.src = attachment.href;
+          viewer.showModal();
+        });
+      }
+    }
+  </script>
+</body>
+</html>
