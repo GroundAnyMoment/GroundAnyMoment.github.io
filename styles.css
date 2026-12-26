@@ -144,23 +144,91 @@ h1 span { display: block; }
   margin-top: 1.2rem;
 }
 
-.resources a {
-  padding: .35rem .75rem;
-  border: 1px solid var(--line);
-  border-radius: .2rem;
-  background: white;
-  color: var(--accent);
+.resources > a,
+.dataset-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .4rem .9rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: white;
   font-weight: 600;
   font-size: .9375rem;
+  line-height: 1.4;
   text-decoration: none;
 }
 
-.resources a[aria-disabled="true"] {
-  background: transparent;
-  color: var(--muted);
+.resources > a:hover,
+.dataset-menu > summary:hover,
+.dataset-menu[open] > summary {
+  background: #392366;
 }
 
-.resources a[href]:hover { background: var(--accent-tint); }
+.resource-icon {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.dataset-menu {
+  position: relative;
+}
+
+.dataset-menu > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.dataset-menu > summary::-webkit-details-marker { display: none; }
+
+.dataset-menu > summary::after {
+  content: "";
+  width: .38rem;
+  height: .38rem;
+  border-inline-end: 1px solid currentColor;
+  border-block-end: 1px solid currentColor;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+
+.dataset-menu[open] > summary::after {
+  transform: translateY(.08rem) rotate(225deg);
+}
+
+.dataset-menu > ul {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + .35rem);
+  inset-inline-end: 0;
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: white;
+  box-shadow: 0 .3rem .9rem rgb(36 33 35 / 14%);
+  list-style: none;
+  text-align: start;
+}
+
+.dataset-menu li a {
+  display: block;
+  padding: .4rem .7rem;
+  border-radius: .35rem;
+  color: var(--accent);
+  font-size: .9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dataset-menu li a:hover,
+.dataset-menu li a:focus-visible {
+  background: var(--accent-tint);
+}
 
 .hero-contact {
   align-self: center;
